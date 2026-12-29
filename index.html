@@ -1817,6 +1817,9 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
   }
   .fc-visual-cap {
     font-size: 11.5px;
@@ -1951,13 +1954,151 @@
     gap: 16px;
     margin-top: 18px;
   }
+
+  /* ── SECTION 4.5: MODULAR PREFAB & FRANCHISE MODEL ── */
+  .mod-pillars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  .mod-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 26px 24px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .mod-badge {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--pine-light);
+    color: var(--pine);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .mod-badge.bronze {
+    background: var(--bronze-light);
+    color: #8C5B1F;
+  }
+  .mod-title {
+    font-family: var(--font-serif);
+    font-size: 18.5px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+  .mod-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  .mod-highlight {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--pine);
+  }
+  .franchise-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 22px;
+    align-items: stretch;
+  }
+  .fran-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px 26px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+  .fran-panel.dark {
+    background: #142825;
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+  }
+  .fran-panel-title {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .fran-panel.dark .fran-panel-title { color: #FFFFFF; }
+  .fran-sub {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .fran-panel.dark .fran-sub { color: rgba(255, 255, 255, 0.78); }
+  .fran-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .fran-item {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  .fran-panel.dark .fran-item {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .fran-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--pine);
+    color: #FFFFFF;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .fran-panel.dark .fran-num {
+    background: #E8C088;
+    color: #142825;
+  }
+  .fran-tri-strip {
+    margin-top: auto;
+    padding: 12px 14px;
+    border-radius: 11px;
+    background: var(--bronze-light);
+    color: #8C5B1F;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.55;
+  }
   @media (max-width: 960px) {
-    .principles-grid, .fc-spotlight, .sensor-grid { grid-template-columns: 1fr; }
+    .principles-grid, .fc-spotlight, .sensor-grid, .mod-pillars, .franchise-grid { grid-template-columns: 1fr; }
     .fc-tabs { grid-template-columns: repeat(2, 1fr); }
     .fc-cmp-head { display: none; }
     .fc-cmp-row { grid-template-columns: 1fr; }
     .fc-cmp-row > div { padding: 10px 14px; }
-    .fc-module, .sensor-strip { padding: 22px 18px; }
+    .fc-module, .sensor-strip, .mod-card, .fran-panel { padding: 22px 18px; }
     .fc-spotlight { padding: 16px; }
     .monitor-card, .calc-panel, .calc-result, .journey-stage, .journey-card { min-width: 0; max-width: 100%; }
     .stream-list { grid-template-columns: 1fr; }
@@ -2217,6 +2358,7 @@
     .footer-compliance { text-align: left; }
     .stream-list, .funnel-steps, .telemetry-strip, .kpi-pair { grid-template-columns: 1fr; }
     .calc-panel, .calc-result { padding: 22px 18px; }
+    .nav-links a:not(.nav-cta) { display: none; }
   }
 </style>
 </head>
@@ -2237,6 +2379,7 @@
       <a href="#live-stage">双屏看护演示</a>
       <a href="#principles">原理与除味</a>
       <a href="#calculator">门店收益测算</a>
+      <a href="#franchise">模块化连锁加盟</a>
       <a href="#pilot" class="nav-cta">21 天零风险试跑</a>
     </nav>
   </div>
@@ -2769,28 +2912,28 @@
     <div class="fc-module" id="fiveConstModule">
       <div class="fc-head">
         <div>
-          <span class="principle-tag bronze">五恒系统底层原理深拆</span>
-          <h3 class="fc-title">为什么「医院级五恒系统」跟普通空调完全不是一回事？</h3>
+          <span class="principle-tag bronze">全空气（纯风）五恒系统底层原理深拆</span>
+          <h3 class="fc-title">为什么「全空气医院级五恒系统」跟普通空调完全不是一回事？</h3>
         </div>
-        <p class="fc-sub">点击下方任意一项，看懂水循环辐射控温、温湿独立控制、下送顶排微负压与四级源头除味的真实工程逻辑。</p>
+        <p class="fc-sub">点击下方任意一项，看懂全空气低速微孔漫散送风、内置除湿与微雾加湿、全置换微负压排风与四级源头除味的真实工程逻辑。</p>
       </div>
 
       <!-- Interactive 5-Constant Selector -->
       <div class="fc-tabs" role="tablist" aria-label="五恒系统原理切换">
         <button type="button" class="fc-tab active" data-fc="temp" role="tab" aria-selected="true">
           <span class="fc-tab-num">01 / 恒温</span>
-          <span class="fc-tab-name">水辐射无风感</span>
-          <span class="fc-tab-hint">顶/墙毛细管网匀温</span>
+          <span class="fc-tab-name">微孔漫散匀温</span>
+          <span class="fc-tab-hint">全空气低速无风感</span>
         </button>
         <button type="button" class="fc-tab" data-fc="hum" role="tab" aria-selected="false">
           <span class="fc-tab-num">02 / 恒湿</span>
-          <span class="fc-tab-name">温湿独立控制</span>
-          <span class="fc-tab-hint">除湿 + 医用微雾加湿</span>
+          <span class="fc-tab-name">内置除湿加湿</span>
+          <span class="fc-tab-hint">精准 45%–55% RH</span>
         </button>
         <button type="button" class="fc-tab" data-fc="oxy" role="tab" aria-selected="false">
           <span class="fc-tab-num">03 / 恒氧</span>
-          <span class="fc-tab-name">下送顶排隔离</span>
-          <span class="fc-tab-hint">新风湖 + 舱间微负压</span>
+          <span class="fc-tab-name">全置换微负压</span>
+          <span class="fc-tab-hint">独立排风防交叉感染</span>
         </button>
         <button type="button" class="fc-tab" data-fc="clean" role="tab" aria-selected="false">
           <span class="fc-tab-num">04 / 恒洁</span>
@@ -2799,7 +2942,7 @@
         </button>
         <button type="button" class="fc-tab" data-fc="quiet" role="tab" aria-selected="false">
           <span class="fc-tab-num">05 / 恒静</span>
-          <span class="fc-tab-name">零室内风机</span>
+          <span class="fc-tab-name">消音静压低噪</span>
           <span class="fc-tab-hint">底噪 &lt;26–30dB 降应激</span>
         </button>
       </div>
@@ -2809,28 +2952,28 @@
         <div class="fc-visual">
           <div id="fcSvgWrap" aria-label="五恒系统原理示意图"></div>
           <div class="fc-visual-cap">
-            <span id="fcCapLeft">气流与热交换结构示意</span>
-            <span id="fcCapRight" style="color:var(--pine); font-weight:600;">无强风直吹 · 零扬尘</span>
+            <span id="fcCapLeft">全空气低速微孔漫散送风示意</span>
+            <span id="fcCapRight" style="color:var(--pine); font-weight:600;">零强风直吹 · 零水路漏水</span>
           </div>
         </div>
 
         <div class="fc-detail">
           <div class="fc-detail-head">
-            <h4 class="fc-detail-title" id="fcDetailTitle">恒温 · 水循环辐射末端（无风感匀温）</h4>
-            <span class="fc-metric-pill" id="fcMetricPill">全屋温差 &lt;1°C · 零吹风</span>
+            <h4 class="fc-detail-title" id="fcDetailTitle">恒温 · 全空气低速微孔漫散送风（柔和无吹风感）</h4>
+            <span class="fc-metric-pill" id="fcMetricPill">全屋温差 &lt;1°C · 零水路漏水隐患</span>
           </div>
 
           <div class="fc-block">
             <div class="fc-block-label">底层物理原理</div>
-            <div class="fc-block-text" id="fcPhysics">顶面与墙面暗敷毛细管网/辐射板，夏季循环 16–18°C 冷水、冬季循环 30–35°C 温水，通过温和均匀的热辐射实现全屋控温（温差 &lt;1°C），彻底取消传统空调的高速风机直吹。</div>
+            <div class="fc-block-text" id="fcPhysics">采用全空气集中热湿处理主机 + 吊顶/舱顶静音微孔漫散风口，大风量低风速柔和匀温（全屋温差 &lt;1°C），零强风直吹、零水路漏水与天花板结露隐患，与模块化快装墙板/吊顶风管完美同步施工。</div>
           </div>
 
           <div class="fc-block">
             <div class="fc-block-label bronze">对宠物门店的直接价值</div>
-            <div class="fc-block-text" id="fcValue">彻底告别冷风直吹带来的两大痛点：既不会把满屋猫毛、皮屑和飞沫病毒吹得漫天飞扬，也不会让刚洗完澡、幼龄或体弱的猫狗受凉感冒与应激。</div>
+            <div class="fc-block-text" id="fcValue">彻底告别传统空调强风直吹带来的痛点：既不会把满屋浮毛、皮屑和飞沫吹得漫天飞扬，也不会让刚洗完澡、幼龄或体弱的猫狗受凉感冒与应激，且纯风系统零漏水维修风险。</div>
           </div>
 
-          <div class="fc-ai-hook" id="fcAiHook">AI 中枢自动调控：夜间或监测到病宠体征偏高时，自动微调水温至柔和稳温曲线，全程无需店员手动调温。</div>
+          <div class="fc-ai-hook" id="fcAiHook">AI 中枢自动调控：夜间或监测到病宠体征偏高时，自动切换柔和恒温 24.5°C 微孔缓送档，全程无需店员手动调温。</div>
         </div>
       </div>
 
@@ -2839,17 +2982,17 @@
         <div class="fc-cmp-head">
           <div>核心维度</div>
           <div>普通商用空调</div>
-          <div>AI 托管 · 医院级五恒系统</div>
+          <div>AI 托管 · 全空气医院级五恒系统</div>
         </div>
         <div class="fc-cmp-row">
           <div class="fc-cmp-dim">控温方式</div>
           <div class="fc-cmp-old">强风直吹，冷热不均，把浮毛、皮屑与飞沫吹得满屋扬尘</div>
-          <div class="fc-cmp-new">顶/墙水辐射无风感匀温（全屋温差 &lt;1°C），零吹风、零扬尘，洗护/体弱宠不受凉</div>
+          <div class="fc-cmp-new">全空气低速微孔漫散送风（全屋温差 &lt;1°C），零强风直吹、零扬尘、零水路漏水与结露隐患</div>
         </div>
         <div class="fc-cmp-row">
           <div class="fc-cmp-dim">除味防传染</div>
           <div class="fc-cmp-old">室内空气反复内循环串味，猫尿氨味挥之不去，只能靠喷香水硬盖臭味</div>
-          <div class="fc-cmp-new">下送顶排微负压源头抽排 + 四级医疗净滤除氨分解 + 彻底净味后再微量释放宠物安全舒缓香氛</div>
+          <div class="fc-cmp-new">24h 全置换新风 + 舱间微负压源头抽排 + 四级医疗净滤除氨分解 + 净味后微量释放宠物安全舒缓香氛</div>
         </div>
         <div class="fc-cmp-row">
           <div class="fc-cmp-dim">运维方式</div>
@@ -3009,8 +3152,96 @@
   </div>
 </section>
 
+<!-- SECTION 4.5: MEDICAL-GRADE MODULAR PREFAB × STANDARDIZED FRANCHISE MODEL -->
+<section id="franchise" class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">国际医疗级装配式模块化快装体系（SI 结构与内装分离 · 工厂高精度预制 · 无损干法拼装）</div>
+        <h2 class="section-title">医疗级装配式模块化快装 × 标准化连锁加盟商业模式</h2>
+        <p class="section-lead">为什么这套模式能做「全国 / 全球百店千店标准化连锁」？把传统耗时 2–3 个月的非标湿法装修，彻底升级为「工厂 0.1mm 级预制 + 现场像搭积木一样 7–15 天极速开业」的工业化整店交付。</p>
+      </div>
+    </div>
+
+    <!-- Block 1: 3 Modular Fast-Build Pillars -->
+    <div class="mod-pillars">
+      <div class="mod-card">
+        <span class="mod-badge">01 · 工厂预制 · 7–15 天开旗舰店</span>
+        <h3 class="mod-title">机电与 AI 一体化预埋，现场干法承插快装</h3>
+        <p class="mod-desc">全空气五恒静音风管、微孔漫散送风口、舱间微负压排风、除氨净味、微雾加湿、舒缓香氛管路与 AI 传感接口，全部在工厂 0.1mm 级高精度预埋进抗菌钢制模块化墙板与吊顶内腔，现场无损承插干法快装（纯风系统零水路漏水风险），告别漫长扯皮的传统泥瓦电工湿作业。</p>
+        <div class="mod-highlight">工期提速 3–5 倍 · 直接省下 1–2 个月空置房租</div>
+      </div>
+
+      <div class="mod-card">
+        <span class="mod-badge">02 · 医用级环保抗菌材质</span>
+        <h3 class="mod-title">零甲醛即装即住 · 耐高频院感消杀</h3>
+        <p class="mod-desc">全线采用医用抗菌环保复合板材与无缝圆弧收口，装完当天无刺鼻异味即可直接接宠营业；墙面耐含氯消毒液、酒精高频擦拭消杀不脱皮不发霉，且自带优异隔音性能，把猫狗应激降到最低。</p>
+        <div class="mod-highlight">开业零散味等待 · 长期高频消杀持久如新</div>
+      </div>
+
+      <div class="mod-card">
+        <span class="mod-badge bronze">03 · SI 结构与内装分离体系</span>
+        <h3 class="mod-title">可无损拆装搬走：把“装修费”变“可回收资产”</h3>
+        <p class="mod-desc">依托结构与内装分离（SI 体系），加盟商未来扩店、迁址或更换商圈时，整套模块化抗菌墙体、玻璃看护舱、五恒末端与 AI 传感设备均可无损拆走异地重装，彻底打消“闭店装修打水漂”的最大投资顾虑。</p>
+        <div class="mod-highlight">资产可迁移复利 · 投资抗风险能力质变</div>
+      </div>
+    </div>
+
+    <!-- Block 2: HQ × Franchisee × Partner Hospital Win-Win Loop -->
+    <div class="franchise-grid">
+      <!-- Left: Franchisee & Partner Hospital -->
+      <div class="fran-panel">
+        <span class="mod-badge">连锁加盟 · 门店与合作医院共赢</span>
+        <h3 class="fran-panel-title">加盟商省什么 / 赚什么？</h3>
+        <p class="fran-sub">总部一站式整店交付「模块化快装空间 + 五恒除味香氛 + AI 全自动托管 + 统一品牌」，15 天开业即拥有医院级高端体验，摆脱传统门店同质化低价内卷。</p>
+
+        <div class="fran-list">
+          <div class="fran-item">
+            <span class="fran-num">省</span>
+            <div><strong>省房租、省人工、省试错：</strong>7–15 天极速开业省下 1–2 个月空置租金；全店环境与夜班看护由 AI 中枢 24h 全自动托管，零人工折腾、零夜班扯皮。</div>
+          </div>
+          <div class="fran-item">
+            <span class="fran-num">赚</span>
+            <div><strong>四重高毛利叠加，单店坪效翻倍：</strong>靠「AI 安心寄养升舱 + 临床基因建档 + 合作医院绿通转诊 + 全年健康年卡复购」，把 ¥300 一次性过客变成 ¥3,000+/年高粘性铁粉。</div>
+          </div>
+        </div>
+
+        <div class="fran-tri-strip">
+          <strong>合作动物医院同步共赢：</strong>无需高额买量投放，直接承接加盟店推送的「24h 呼吸趋势 + 双光谱热图 + 基因标签」完整证据链高价值复查客流，三方各守合规边界、透明分润。
+        </div>
+      </div>
+
+      <!-- Right: HQ 4-Layer Recurring Revenue Engine -->
+      <div class="fran-panel dark">
+        <span class="mod-badge" style="background:rgba(232,192,136,0.18); color:#E8C088;">总部平台 · 百店千店规模化复利</span>
+        <h3 class="fran-panel-title">总部四层持续变现引擎</h3>
+        <p class="fran-sub">超越一次性加盟费模式，以「标准化整店交付 + 刚需耗材复购 + 增值流水分润 + 健康数据保险生态」构建长期可复利平台价值。</p>
+
+        <div class="fran-list">
+          <div class="fran-item">
+            <span class="fran-num">01</span>
+            <div><strong>模块化整店标准化交付 / 轻资产分期租赁：</strong>工厂标准化量产输出，单店 7–15 天快速复制，降低加盟门槛加速全国/全球扩店。</div>
+          </div>
+          <div class="fran-item">
+            <span class="fran-num">02</span>
+            <div><strong>刚需高频耗材统一集采复购：</strong>除氨净味催化滤芯、H13 医疗滤网、宠物安全舒缓香氛、临床核心基因检测包与处方/定制营养品持续复购。</div>
+          </div>
+          <div class="fran-item">
+            <span class="fran-num">03</span>
+            <div><strong>三项增值业务流水分润：</strong>随门店经营自然分享 AI 健康看护寄养溢价、临床基因建档与合作医院转诊体检的透明分润。</div>
+          </div>
+          <div class="fran-item">
+            <span class="fran-num">04</span>
+            <div><strong>百店联网宠物全生命周期健康数据与定制宠物险生态：</strong>跨门店沉淀长期真实健康趋势档案，打通定制化宠物医疗险与慢病管理高阶生态。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- SECTION 5: 21-DAY ZERO-RISK PILOT TIMELINE -->
-<section id="pilot" class="section section-alt">
+<section id="pilot" class="section">
   <div class="container">
     <div class="section-head">
       <div>
@@ -3465,76 +3696,74 @@
   }
   drawWave();
 
-  /* ── 3.5. Interactive 5-Constant System Principles ── */
+  /* ── 3.5. Interactive 5-Constant System Principles (All-Air Pure-Wind System) ── */
   const fiveConstData = {
     temp: {
-      title: '恒温 · 水循环辐射末端（无风感匀温）',
-      metric: '全屋温差 <1°C · 零吹风',
-      capLeft: '顶/墙毛细管网辐射控温示意',
-      capRight: '夏 16–18°C 冷水 · 冬 30–35°C 温水',
-      physics: '顶面与墙面暗敷毛细管网/辐射板，夏季循环 16–18°C 冷水、冬季循环 30–35°C 温水，通过温和均匀的热辐射实现全屋控温（全屋温差 <1°C），彻底取消传统空调的高速风机直吹。',
-      value: '彻底告别强风直吹带来的两大痛点：既不会把满屋浮毛、皮屑和飞沫病毒吹得漫天飞扬，也不会让刚洗完澡、幼龄或体弱的猫狗着凉感冒与应激。',
-      aiHook: 'AI 中枢自动调控：夜间或监测到病宠体征偏高时，自动微调水温至柔和稳温曲线，全程无需店员手动调温。',
+      title: '恒温 · 全空气低速微孔漫散送风（柔和无吹风感）',
+      metric: '全屋温差 <1°C · 零水路漏水隐患',
+      capLeft: '全空气集中热湿处理 + 静音微孔漫散风口示意',
+      capRight: '大风量低风速 · 零漏水结露风险',
+      physics: '采用全空气集中热湿处理主机 + 吊顶/舱顶静音微孔漫散风口，通过大风量低风速柔和匀温（全屋温差 <1°C），彻底取消强风直吹，且纯风系统零水路漏水与天花板结露隐患，与模块化快装墙板/吊顶风管完美同步施工。',
+      value: '彻底告别传统空调强风直吹带来的痛点：既不会把满屋浮毛、皮屑和飞沫吹得漫天飞扬，也不会让刚洗完澡、幼龄或体弱的猫狗受凉感冒与应激，长期运营零漏水隐患。',
+      aiHook: 'AI 中枢自动调控：夜间或监测到病宠体征偏高时，自动切换柔和恒温 24.5°C 微孔缓送档，全程无需店员手动调温。',
       svg: `<svg viewBox="0 0 380 190" fill="none" xmlns="http://www.w3.org/2000/svg">
         <rect x="16" y="14" width="348" height="162" rx="12" fill="#F7F6F2" stroke="#E2DED4"/>
-        <rect x="34" y="24" width="312" height="22" rx="6" fill="#E6F1EF" stroke="#0F5149" stroke-width="1.4"/>
-        <path d="M52 35 H328" stroke="#0F5149" stroke-width="2.5" stroke-dasharray="10 6"/>
-        <text x="190" y="39" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F5149">顶/墙暗敷毛细管网（夏 16–18°C / 冬 30–35°C 循环水）</text>
-        <g stroke="#0F5149" stroke-width="1.5" stroke-linecap="round" opacity="0.7">
-          <path d="M84 56 C80 68 88 76 84 88"/><path d="M137 56 C133 68 141 76 137 88"/>
-          <path d="M190 56 C186 68 194 76 190 88"/><path d="M243 56 C239 68 247 76 243 88"/>
-          <path d="M296 56 C292 68 300 76 296 88"/>
+        <rect x="34" y="24" width="312" height="24" rx="6" fill="#E6F1EF" stroke="#0F5149" stroke-width="1.4"/>
+        <text x="190" y="40" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F5149">吊顶/舱顶静音微孔漫散风口（全空气低速缓送）</text>
+        <g stroke="#0F5149" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3 4" opacity="0.8">
+          <path d="M74 56 V92"/><path d="M120 56 V92"/><path d="M166 56 V92"/>
+          <path d="M214 56 V92"/><path d="M260 56 V92"/><path d="M306 56 V92"/>
         </g>
-        <rect x="64" y="102" width="252" height="56" rx="10" fill="#FFFFFF" stroke="#D8D3C8"/>
-        <text x="190" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="#18181B">柔和热辐射匀温 · 全舱 24.0°C（温差 &lt;1°C）</text>
-        <text x="190" y="146" text-anchor="middle" font-size="10.5" fill="#6B6862">无高速吹风口 · 不扬浮毛 · 洗护后及体弱猫狗不受凉</text>
+        <rect x="54" y="100" width="272" height="58" rx="10" fill="#FFFFFF" stroke="#D8D3C8"/>
+        <text x="190" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="#18181B">柔和漫散匀温 · 全舱 24.0°C（温差 &lt;1°C）</text>
+        <text x="190" y="144" text-anchor="middle" font-size="10.5" fill="#6B6862">纯风系统零漏水结露 · 不扬浮毛 · 与模块化吊顶同步快装</text>
       </svg>`
     },
     hum: {
-      title: '恒湿 · 温湿度独立控制（除湿 + 医用微雾加湿）',
+      title: '恒湿 · 全空气主机内置独立除湿 + 医用级微雾加湿',
       metric: '精准锁死 45%–55% RH',
-      capLeft: '温湿解耦 + AI 露点防结露示意',
-      capRight: '梅雨强除湿 · 干燥季微雾加湿',
-      physics: '采用独立新风除湿/医用微雾加湿一体机，把温度与湿度彻底解耦控制，配合 AI 露点防结露算法，全年将室内湿度精准锁定在 45%–55% RH 黄金区间。',
-      value: '梅雨闷热季强力除湿，有效预防猫藓、湿疹滋生与宠物中暑；秋冬干燥季释放纯净无白粉微雾，帮助沉降空气浮毛并呵护宠物呼吸道与皮肤毛发不干燥。',
-      aiHook: 'AI 中枢自动调控：实时联动温湿度与露点传感器，异常呼吸时自动微调至 52% RH 护喉档，防墙面结露零人工值守。',
+      capLeft: '全空气主机内置除湿/微雾加湿段示意',
+      capRight: '梅雨强除湿 · 干燥季无白粉微雾加湿',
+      physics: '全空气集中处理主机内部集成独立除湿段与医用级微雾加湿段，将温度与湿度精准解耦控制，全年稳定锁死在 45%–55% RH 黄金舒适区间。',
+      value: '梅雨闷热季强力除湿，有效预防猫藓、湿疹滋生与宠物中暑；秋冬干燥季释放纯净无白粉微雾，帮助沉降空气浮毛并呵护宠物呼吸道黏膜与被毛皮肤不干燥。',
+      aiHook: 'AI 中枢自动调控：实时联动温湿度传感，异常呼吸时自动微调至 52% RH 护喉微雾档，全年零人工加水值守。',
       svg: `<svg viewBox="0 0 380 190" fill="none" xmlns="http://www.w3.org/2000/svg">
         <rect x="16" y="14" width="348" height="162" rx="12" fill="#F7F6F2" stroke="#E2DED4"/>
         <rect x="30" y="34" width="102" height="56" rx="9" fill="#FFFFFF" stroke="#B47B38" stroke-width="1.4"/>
         <text x="81" y="57" text-anchor="middle" font-size="11" font-weight="700" fill="#8C5B1F">梅雨闷热季</text>
-        <text x="81" y="75" text-anchor="middle" font-size="10" fill="#6B6862">独立强力除湿</text>
+        <text x="81" y="75" text-anchor="middle" font-size="10" fill="#6B6862">主机内置除湿段</text>
         <rect x="248" y="34" width="102" height="56" rx="9" fill="#FFFFFF" stroke="#0F5149" stroke-width="1.4"/>
         <text x="299" y="57" text-anchor="middle" font-size="11" font-weight="700" fill="#0F5149">秋冬干燥季</text>
-        <text x="299" y="75" text-anchor="middle" font-size="10" fill="#6B6862">医用微雾加湿</text>
+        <text x="299" y="75" text-anchor="middle" font-size="10" fill="#6B6862">医用微雾加湿段</text>
         <path d="M136 62 H158 M222 62 H244" stroke="#0F5149" stroke-width="1.8"/>
         <rect x="158" y="36" width="64" height="52" rx="10" fill="#0F5149"/>
         <text x="190" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">45–55%</text>
         <text x="190" y="74" text-anchor="middle" font-size="9.5" fill="#E8C088">RH 黄金区</text>
         <rect x="30" y="108" width="320" height="50" rx="10" fill="#E6F1EF" stroke="#0F5149" stroke-opacity="0.25"/>
-        <text x="190" y="129" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F5149">AI 露点防结露算法 + 无白粉微雾沉降浮毛</text>
+        <text x="190" y="129" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F5149">全空气一体集中调湿 + 无白粉微雾沉降浮毛</text>
         <text x="190" y="147" text-anchor="middle" font-size="10" fill="#52525B">防猫藓湿疹中暑 · 润泽呼吸道黏膜与被毛皮肤</text>
       </svg>`
     },
     oxy: {
-      title: '恒氧 · 下送顶排“新风湖”置换 + 舱间压差隔离',
+      title: '恒氧 · 24h 全置换新风 + 舱间独立微负压排风',
       metric: 'CO₂ <1000 ppm · 舱间零串气',
-      capLeft: '下送顶排单向气流 + 微负压隔离示意',
-      capRight: '阻断猫鼻支/犬窝咳空气交叉感染',
-      physics: '24 小时低风速从低侧缓缓送入洁净新风形成地面“新风湖”，受热废气与异味自然上升由顶部集中抽排，维持 CO₂ <1000 ppm；每个寄养舱/病房保持独立微负压压差隔离。',
-      value: '各寄养舱空气单向直流、绝不相互串气，从物理气流路径直接阻断猫鼻支、猫瘟、犬窝咳等呼吸道病原体的空气交叉感染，顾客寄养彻底放心。',
+      capLeft: '全置换新风 + 舱间微负压隔离示意',
+      capRight: '不串味 · 阻断空气交叉感染',
+      physics: '24 小时持续引入洁净新风形成全空间单向置换，维持 CO₂ <1000 ppm；每间寄养舱与留观区采用独立微负压排风设计，废气与异味由舱内定向抽排至室外，绝不回流串味。',
+      value: '各寄养舱空气独立置换、绝不相互串气，从物理气流路径直接阻断猫鼻支、猫瘟、犬窝咳等呼吸道病原体的空气交叉感染，顾客寄养彻底放心。',
       aiHook: 'AI 中枢自动调控：监测到舱内进食排泄瞬间，自动拉高该单舱微负压排风 3 分钟，异味不外溢即回落静音档。',
       svg: `<svg viewBox="0 0 380 190" fill="none" xmlns="http://www.w3.org/2000/svg">
         <rect x="16" y="14" width="348" height="162" rx="12" fill="#F7F6F2" stroke="#E2DED4"/>
         <rect x="34" y="42" width="146" height="112" rx="10" fill="#FFFFFF" stroke="#0F5149" stroke-width="1.3"/>
         <rect x="200" y="42" width="146" height="112" rx="10" fill="#FFFFFF" stroke="#0F5149" stroke-width="1.3"/>
-        <text x="107" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#C23B22">↑ 顶部集中抽排废气</text>
-        <text x="273" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#C23B22">↑ 顶部集中抽排废气</text>
+        <text x="107" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#C23B22">↑ 独立微负压定向抽排</text>
+        <text x="273" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#C23B22">↑ 独立微负压定向抽排</text>
         <text x="107" y="88" text-anchor="middle" font-size="11.5" font-weight="700" fill="#18181B">VIP-01 独立微负压舱</text>
         <text x="273" y="88" text-anchor="middle" font-size="11.5" font-weight="700" fill="#18181B">VIP-02 独立微负压舱</text>
         <rect x="48" y="126" width="118" height="20" rx="5" fill="#E6F1EF"/>
         <rect x="214" y="126" width="118" height="20" rx="5" fill="#E6F1EF"/>
-        <text x="107" y="140" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0F5149">低侧缓送洁净“新风湖”</text>
-        <text x="273" y="140" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0F5149">低侧缓送洁净“新风湖”</text>
+        <text x="107" y="140" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0F5149">24h 全置换洁净新风</text>
+        <text x="273" y="140" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0F5149">24h 全置换洁净新风</text>
         <line x1="190" y1="44" x2="190" y2="152" stroke="#B47B38" stroke-width="2" stroke-dasharray="4 3"/>
         <rect x="155" y="100" width="70" height="18" rx="9" fill="#B47B38"/>
         <text x="190" y="113" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">压差零串气</text>
@@ -3545,23 +3774,23 @@
       metric: 'H13 HEPA 99.97% · 源头分解氨味',
       capLeft: '四级空气净化接力（绝非香水盖臭）',
       capRight: '净味达标后再微量释放安全香氛',
-      physics: '① 前置可清洗毛发拦截网（防风道堵塞）→ ② 初/中效 + H13 医疗级 HEPA 滤网（拦截 99.97% PM2.5 与飞沫）→ ③ 宠物专用催化分解层（分子级分解猫尿氨气、硫化氢与皮脂味）→ ④ 彻底净味后微量释放宠物安全无毒植物舒缓香氛。',
+      physics: '① 前置可清洗拦毛网（防风道堵塞）→ ② 初/中效 + H13 医疗级 HEPA 滤网（拦截 99.97% PM2.5 与飞沫）→ ③ 宠物专用除氨除硫化氢净味层（从源头分解猫尿氨气与皮脂味）→ ④ 彻底净味后微量释放宠物安全级植物舒缓香氛。',
       value: '绝不是普通门店拿廉价香水硬盖猫尿臭味！先从源头把氨味与浮毛彻底抽排分解干净，再呈现高端酒店般的淡雅清爽氛围，进门 3 秒赢下第一印象。',
       aiHook: 'AI 中枢自动调控：联动除味强度与香氛释放量，严格剔除对猫狗有害精油，按在舱宠物敏感度自动切换舒缓或纯新风档。',
       svg: `<svg viewBox="0 0 380 190" fill="none" xmlns="http://www.w3.org/2000/svg">
         <rect x="16" y="14" width="348" height="162" rx="12" fill="#F7F6F2" stroke="#E2DED4"/>
         <rect x="26" y="42" width="72" height="80" rx="9" fill="#FFFFFF" stroke="#D8D3C8"/>
-        <text x="62" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="#0F5149">① 前置网</text>
+        <text x="62" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="#0F5149">① 拦毛网</text>
         <text x="62" y="85" text-anchor="middle" font-size="9.5" fill="#6B6862">拦截浮毛</text>
-        <text x="62" y="100" text-anchor="middle" font-size="9.5" fill="#6B6862">防堵易洗</text>
+        <text x="62" y="100" text-anchor="middle" font-size="9.5" fill="#6B6862">可洗防堵</text>
         <rect x="110" y="42" width="72" height="80" rx="9" fill="#FFFFFF" stroke="#0F5149" stroke-width="1.3"/>
         <text x="146" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="#0F5149">② H13 滤网</text>
         <text x="146" y="85" text-anchor="middle" font-size="9.5" fill="#6B6862">99.97%</text>
         <text x="146" y="100" text-anchor="middle" font-size="9.5" fill="#6B6862">飞沫病毒</text>
         <rect x="194" y="42" width="74" height="80" rx="9" fill="#E6F1EF" stroke="#0F5149" stroke-width="1.5"/>
-        <text x="231" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="#0F5149">③ 催化除味</text>
+        <text x="231" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="#0F5149">③ 净味层</text>
         <text x="231" y="85" text-anchor="middle" font-size="9.5" fill="#18181B">源头分解</text>
-        <text x="231" y="100" text-anchor="middle" font-size="9.5" fill="#18181B">氨气/皮脂</text>
+        <text x="231" y="100" text-anchor="middle" font-size="9.5" fill="#18181B">氨气/硫化氢</text>
         <rect x="280" y="42" width="74" height="80" rx="9" fill="#F6EFE6" stroke="#B47B38" stroke-width="1.4"/>
         <text x="317" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="#8C5B1F">④ 安全香氛</text>
         <text x="317" y="85" text-anchor="middle" font-size="9.5" fill="#6B6862">净味后释放</text>
@@ -3573,24 +3802,26 @@
       </svg>`
     },
     quiet: {
-      title: '恒静 · 无室内风机（底噪 <26–30dB）',
-      metric: '室内底噪 24–26dB · 零启停轰鸣',
-      capLeft: '设备间隔离降噪 + 无声水辐射示意',
+      title: '恒静 · 设备间隔离主机 + 消音静压箱 + 低速漫散送风',
+      metric: '室内底噪 <26–30dB · 零风机轰鸣',
+      capLeft: '主机隔离 + 消音静压箱 + 低速漫散送风示意',
       capRight: '保护猫狗灵敏听觉 · 大幅降应激',
-      physics: '室内控温完全由无声水流辐射完成，热泵主机与新风除湿主机全部隔离在独立设备间并做减震消声处理，寄养区与前厅彻底取消室内风机启停轰鸣。',
-      value: '猫狗听觉比人类灵敏数倍，传统商用空调的呼啸风声与压缩机启停极易诱发寄养焦虑、拒食或应激反应；恒静 26dB 图书馆级环境让毛孩子更快安稳入睡。',
+      physics: '全空气集中主机全部隔离在独立设备间并做减震消声，气流先经过专业消音静压箱降噪缓冲，再经微孔漫散风口低速送入舱内，彻底消除传统空调室内风机呼呼启停声。',
+      value: '猫狗听觉比人类灵敏数倍，传统商用空调的呼啸风声与启停轰鸣极易诱发寄养焦虑、拒食或应激；室内底噪 <26–30dB 的图书馆级静谧环境让毛孩子更快安稳入睡。',
       aiHook: 'AI 中枢自动调控：夜间自动切入 24dB 深度静音护航档，让静息呼吸微动监测更纯净、宠物睡眠质量更高。',
       svg: `<svg viewBox="0 0 380 190" fill="none" xmlns="http://www.w3.org/2000/svg">
         <rect x="16" y="14" width="348" height="162" rx="12" fill="#F7F6F2" stroke="#E2DED4"/>
-        <rect x="30" y="38" width="114" height="114" rx="10" fill="#ECEAE3" stroke="#C6C1B5"/>
-        <text x="87" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#52525B">独立设备间</text>
-        <text x="87" y="95" text-anchor="middle" font-size="9.5" fill="#6B6862">主机隔离减震</text>
-        <text x="87" y="112" text-anchor="middle" font-size="9.5" fill="#6B6862">消声风管缓冲</text>
-        <rect x="156" y="34" width="10" height="122" rx="4" fill="#0F5149"/>
-        <rect x="180" y="38" width="170" height="114" rx="10" fill="#FFFFFF" stroke="#0F5149" stroke-width="1.5"/>
-        <text x="265" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#0F5149">寄养看护区 · 零室内风机</text>
-        <text x="265" y="102" text-anchor="middle" font-size="22" font-weight="700" fill="#18181B">24–26 dB</text>
-        <text x="265" y="126" text-anchor="middle" font-size="10" fill="#6B6862">图书馆级静谧 · 告别猫狗听觉应激</text>
+        <rect x="28" y="38" width="96" height="114" rx="10" fill="#ECEAE3" stroke="#C6C1B5"/>
+        <text x="76" y="76" text-anchor="middle" font-size="10.5" font-weight="700" fill="#52525B">独立设备间</text>
+        <text x="76" y="96" text-anchor="middle" font-size="9.5" fill="#6B6862">全空气主机</text>
+        <text x="76" y="112" text-anchor="middle" font-size="9.5" fill="#6B6862">隔音减震</text>
+        <rect x="134" y="54" width="52" height="82" rx="8" fill="#E6F1EF" stroke="#0F5149" stroke-width="1.3"/>
+        <text x="160" y="90" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F5149">消音</text>
+        <text x="160" y="106" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F5149">静压箱</text>
+        <rect x="196" y="38" width="156" height="114" rx="10" fill="#FFFFFF" stroke="#0F5149" stroke-width="1.5"/>
+        <text x="274" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F5149">寄养区 · 低速漫散送风</text>
+        <text x="274" y="102" text-anchor="middle" font-size="22" font-weight="700" fill="#18181B">&lt;26–30 dB</text>
+        <text x="274" y="126" text-anchor="middle" font-size="10" fill="#6B6862">无室内风机启停声 · 告别应激</text>
       </svg>`
     }
   };
