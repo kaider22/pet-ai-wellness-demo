@@ -1956,6 +1956,52 @@
   }
 
   /* ── SECTION 4.5: MODULAR PREFAB & FRANCHISE MODEL ── */
+  .zone-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+  .zone-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px 24px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .pain-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .pain-item {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--pine);
+    border-radius: 13px;
+    padding: 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .pain-item.bronze { border-top-color: var(--bronze); }
+  .pain-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+  .pain-desc {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
   .mod-pillars {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -2093,7 +2139,8 @@
     line-height: 1.55;
   }
   @media (max-width: 960px) {
-    .principles-grid, .fc-spotlight, .sensor-grid, .mod-pillars, .franchise-grid { grid-template-columns: 1fr; }
+    .principles-grid, .fc-spotlight, .sensor-grid, .mod-pillars, .franchise-grid, .zone-grid { grid-template-columns: 1fr; }
+    .pain-strip { grid-template-columns: repeat(2, 1fr); }
     .fc-tabs { grid-template-columns: repeat(2, 1fr); }
     .fc-cmp-head { display: none; }
     .fc-cmp-row { grid-template-columns: 1fr; }
@@ -2356,7 +2403,7 @@
     .hero-frame { aspect-ratio: 4 / 3; }
     .hero-content { left: 28px; bottom: 28px; right: 28px; }
     .footer-compliance { text-align: left; }
-    .stream-list, .funnel-steps, .telemetry-strip, .kpi-pair { grid-template-columns: 1fr; }
+    .stream-list, .funnel-steps, .telemetry-strip, .kpi-pair, .pain-strip { grid-template-columns: 1fr; }
     .calc-panel, .calc-result { padding: 22px 18px; }
     .nav-links a:not(.nav-cta) { display: none; }
   }
@@ -3163,27 +3210,54 @@
       </div>
     </div>
 
-    <!-- Block 1: 3 Modular Fast-Build Pillars -->
-    <div class="mod-pillars">
-      <div class="mod-card">
-        <span class="mod-badge">01 · 工厂预制 · 7–15 天开旗舰店</span>
-        <h3 class="mod-title">机电与 AI 一体化预埋，现场干法承插快装</h3>
-        <p class="mod-desc">全空气五恒静音风管、微孔漫散送风口、舱间微负压排风、除氨净味、微雾加湿、舒缓香氛管路与 AI 传感接口，全部在工厂 0.1mm 级高精度预埋进抗菌钢制模块化墙板与吊顶内腔，现场无损承插干法快装（纯风系统零水路漏水风险），告别漫长扯皮的传统泥瓦电工湿作业。</p>
-        <div class="mod-highlight">工期提速 3–5 倍 · 直接省下 1–2 个月空置房租</div>
+    <!-- Block 1: 4 Real Pet-Shop Functional Modules -->
+    <div class="zone-grid">
+      <div class="zone-card">
+        <span class="mod-badge">功能模块 01 · 进门 3 秒转化</span>
+        <h3 class="mod-title">前厅展示与 1 分钟初筛区</h3>
+        <p class="mod-desc">标配零异味宠物安全植物舒缓香氛 + 前台 AI 全舱健康总览大屏 + 店员平板热图初筛台，顾客进门 3 秒即感高端酒店级清新体验，自然接受 AI 寄养升舱与建档。</p>
+        <div class="mod-highlight">零异味第一印象 · 可视化信任背书</div>
       </div>
 
-      <div class="mod-card">
-        <span class="mod-badge">02 · 医用级环保抗菌材质</span>
-        <h3 class="mod-title">零甲醛即装即住 · 耐高频院感消杀</h3>
-        <p class="mod-desc">全线采用医用抗菌环保复合板材与无缝圆弧收口，装完当天无刺鼻异味即可直接接宠营业；墙面耐含氯消毒液、酒精高频擦拭消杀不脱皮不发霉，且自带优异隔音性能，把猫狗应激降到最低。</p>
-        <div class="mod-highlight">开业零散味等待 · 长期高频消杀持久如新</div>
+      <div class="zone-card">
+        <span class="mod-badge">功能模块 02 · 告别飞毛潮湿发霉</span>
+        <h3 class="mod-title">洗护美容湿区（防抓防水 · 拦毛隔音）</h3>
+        <p class="mod-desc">防水防抓耐高频消杀板材 + 强吸力前置易拆洗拦毛排风（彻底解决吹水机飞毛堵风口痛点）+ 独立强除湿防霉 + 专业隔音墙体，洗护吹水机轰鸣不吓到隔壁寄养猫。</p>
+        <div class="mod-highlight">吹水不堵风口 · 洗护噪音零串扰</div>
       </div>
 
-      <div class="mod-card">
-        <span class="mod-badge bronze">03 · SI 结构与内装分离体系</span>
-        <h3 class="mod-title">可无损拆装搬走：把“装修费”变“可回收资产”</h3>
-        <p class="mod-desc">依托结构与内装分离（SI 体系），加盟商未来扩店、迁址或更换商圈时，整套模块化抗菌墙体、玻璃看护舱、五恒末端与 AI 传感设备均可无损拆走异地重装，彻底打消“闭店装修打水漂”的最大投资顾虑。</p>
-        <div class="mod-highlight">资产可迁移复利 · 投资抗风险能力质变</div>
+      <div class="zone-card">
+        <span class="mod-badge bronze">功能模块 03 · 5 年不渗尿不发臭</span>
+        <h3 class="mod-title">猫狗分区独立寄养舱（微负压 + AI 看护）</h3>
+        <p class="mod-desc">猫犬物理隔音分区 + 医用级无缝防渗尿抗菌内胆（彻底告别传统木作/瓷砖渗尿半年就臭烂）+ 单舱独立微负压源头除氨 + 舱顶无感 AI 健康传感终端，一冲即净。</p>
+        <div class="mod-highlight">猫犬严密隔音 · 无缝防渗尿 · 单舱防交叉感染</div>
+      </div>
+
+      <div class="zone-card">
+        <span class="mod-badge bronze">功能模块 04 · 合规隔离与高客单转化</span>
+        <h3 class="mod-title">独立留观与基因采样微空间</h3>
+        <p class="mod-desc">为出现体温或呼吸趋势异常的宠物提供独立微负压隔离留观区，阻断全店传播风险；同时作为口腔拭子临床基因建档、报告解读与合作医院绿通转诊的私密沟通角。</p>
+        <div class="mod-highlight">院感级隔离缓冲 · 基因与转诊成交主场</div>
+      </div>
+    </div>
+
+    <!-- Block 2: 4 Biggest Pet Shop Owner Pain Points Solved -->
+    <div class="pain-strip">
+      <div class="pain-item">
+        <div class="pain-title">7–15 天零甲醛快装 · 省空租</div>
+        <div class="pain-desc">全空气五恒风管、除味加湿与 AI 接口工厂 0.1mm 级预埋，现场干法拼装提速 3–5 倍，省下 1–2 个月空置房租，装完当天即接宠。</div>
+      </div>
+      <div class="pain-item">
+        <div class="pain-title">耐抓防渗尿 · 用 5 年不臭</div>
+        <div class="pain-desc">无缝抗菌防渗内胆耐含氯/酒精高频消杀、一冲即净，彻底告别传统木作与瓷砖缝隙渗尿半年发臭翻新的噩梦。</div>
+      </div>
+      <div class="pain-item bronze">
+        <div class="pain-title">换铺无损拆走 · 装修变资产</div>
+        <div class="pain-desc">SI 结构与内装分离体系，未来扩店或换商圈时整套模块墙体、寄养舱与 AI 设备可无损拆走异地重装，彻底告别闭店装修打水漂。</div>
+      </div>
+      <div class="pain-item bronze">
+        <div class="pain-title">AI 全自动托管 · 不靠老师傅</div>
+        <div class="pain-desc">五恒温湿、源头除味、微雾加湿、安全香氛与夜班看护 24h 由 AI 中枢全自动闭环联动，普通店员也能稳定交付旗舰店标准。</div>
       </div>
     </div>
 
