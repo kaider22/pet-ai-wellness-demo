@@ -1717,8 +1717,248 @@
     background: var(--bronze-light);
     color: #8C5B1F;
   }
+
+  /* Interactive 5-Constant Deep-Dive Module */
+  .fc-module {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 32px 30px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 24px;
+  }
+  .fc-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .fc-title {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.35;
+    margin-top: 6px;
+  }
+  .fc-sub {
+    font-size: 13px;
+    color: var(--muted);
+    max-width: 460px;
+    line-height: 1.55;
+  }
+  .fc-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .fc-tab {
+    text-align: left;
+    padding: 13px 14px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    cursor: pointer;
+    font-family: var(--font-sans);
+    transition: all 0.22s var(--ease);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .fc-tab:hover {
+    border-color: rgba(15, 81, 73, 0.35);
+    background: #FFFFFF;
+  }
+  .fc-tab.active {
+    background: var(--pine);
+    border-color: var(--pine);
+    color: #FFFFFF;
+    box-shadow: 0 8px 20px rgba(15, 81, 73, 0.16);
+  }
+  .fc-tab-num {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--pine);
+    opacity: 0.85;
+  }
+  .fc-tab.active .fc-tab-num { color: #E8C088; opacity: 1; }
+  .fc-tab-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .fc-tab.active .fc-tab-name { color: #FFFFFF; }
+  .fc-tab-hint {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+  .fc-tab.active .fc-tab-hint { color: rgba(255, 255, 255, 0.82); }
+
+  .fc-spotlight {
+    display: grid;
+    grid-template-columns: 1.02fr 1.18fr;
+    gap: 28px;
+    align-items: center;
+    padding: 24px;
+    border-radius: 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .fc-visual {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .fc-visual-cap {
+    font-size: 11.5px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+  .fc-visual svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .fc-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+  .fc-detail-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .fc-detail-title {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .fc-metric-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--pine-light);
+    color: var(--pine);
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .fc-block {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+  }
+  .fc-block-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--pine);
+    margin-bottom: 4px;
+  }
+  .fc-block-label.bronze { color: #9A6421; }
+  .fc-block-text {
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  .fc-ai-hook {
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: var(--pine-light);
+    border: 1px dashed rgba(15, 81, 73, 0.28);
+    font-size: 12.5px;
+    color: var(--pine);
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  /* 3-Row Comparison Strip */
+  .fc-compare {
+    margin-top: 22px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #FFFFFF;
+  }
+  .fc-cmp-head {
+    display: grid;
+    grid-template-columns: 140px 1fr 1.25fr;
+    background: #F4F2EC;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .fc-cmp-head > div,
+  .fc-cmp-row > div {
+    padding: 12px 16px;
+  }
+  .fc-cmp-head > div:last-child {
+    color: var(--pine);
+    background: rgba(15, 81, 73, 0.08);
+  }
+  .fc-cmp-row {
+    display: grid;
+    grid-template-columns: 140px 1fr 1.25fr;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .fc-cmp-row:last-child { border-bottom: none; }
+  .fc-cmp-dim {
+    font-weight: 600;
+    color: var(--ink);
+    background: #FAF9F6;
+  }
+  .fc-cmp-old {
+    color: var(--muted);
+  }
+  .fc-cmp-new {
+    color: var(--pine);
+    font-weight: 500;
+    background: rgba(15, 81, 73, 0.035);
+  }
+
+  /* 3-Column AI Sensor Strip */
+  .sensor-strip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px 30px;
+    box-shadow: var(--shadow-sm);
+  }
+  .sensor-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 18px;
+  }
   @media (max-width: 960px) {
-    .principles-grid { grid-template-columns: 1fr; }
+    .principles-grid, .fc-spotlight, .sensor-grid { grid-template-columns: 1fr; }
+    .fc-tabs { grid-template-columns: repeat(2, 1fr); }
+    .fc-cmp-head { display: none; }
+    .fc-cmp-row { grid-template-columns: 1fr; }
+    .fc-cmp-row > div { padding: 10px 14px; }
+    .fc-module, .sensor-strip { padding: 22px 18px; }
+    .fc-spotlight { padding: 16px; }
     .monitor-card, .calc-panel, .calc-result, .journey-stage, .journey-card { min-width: 0; max-width: 100%; }
     .stream-list { grid-template-columns: 1fr; }
     .funnel-steps { grid-template-columns: 1fr; }
@@ -2525,79 +2765,131 @@
       <div class="ai-brain-sub">24 小时无人值守智能闭环 · 店员无需手动切换任何设备开关</div>
     </div>
 
-    <div class="principles-grid">
-      <!-- Pillar 1: AI Health Sensor Terminal -->
-      <div class="principle-card">
-        <div class="principle-head">
-          <span class="principle-tag">核心模块一 · 医院级非接触感知</span>
-          <h3 class="principle-title">AI 健康传感终端工作原理</h3>
-          <p class="principle-sub">零穿戴、零强光、零应激，把传统「靠人眼碰运气」变成 24 小时连续个体趋势追踪。</p>
+    <!-- Interactive 5-Constant Deep-Dive Module -->
+    <div class="fc-module" id="fiveConstModule">
+      <div class="fc-head">
+        <div>
+          <span class="principle-tag bronze">五恒系统底层原理深拆</span>
+          <h3 class="fc-title">为什么「医院级五恒系统」跟普通空调完全不是一回事？</h3>
         </div>
-
-        <div class="principle-steps">
-          <div class="p-step">
-            <div class="p-step-num">01</div>
-            <div>
-              <div class="p-step-title">4K 高清光学 + 无红曝不可见夜视</div>
-              <div class="p-step-desc">白天输出高清实景留痕，夜间自动切换无红曝不可见夜视——舱内零红点、零补光闪烁，完全不惊扰猫狗深睡，夜班异常也能拍清细节。</div>
-            </div>
-          </div>
-
-          <div class="p-step">
-            <div class="p-step-num">02</div>
-            <div>
-              <div class="p-step-title">双光谱红外热成像（可见光叠加热图）</div>
-              <div class="p-step-desc">无需保定、无需插肛温计，通过光学画面与体表热像精准叠加，隔空捕捉眼角发烧趋势以及关节、皮肤或术后切口的局部发炎升温。</div>
-            </div>
-          </div>
-
-          <div class="p-step">
-            <div class="p-step-num">03</div>
-            <div>
-              <div class="p-step-title">非接触微动感知 + 个体基线比对</div>
-              <div class="p-step-desc">在宠物熟睡静止时自动采集静息呼吸节律，系统只与这只宠物自己的历史健康基线比对，而非套用死板统一阈值，大幅压低误报与扰民。</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="principle-note">临床逻辑：早发现连续趋势偏移 → 证据链一键直连合作动物医院复查，门店合规零越界。</div>
+        <p class="fc-sub">点击下方任意一项，看懂水循环辐射控温、温湿独立控制、下送顶排微负压与四级源头除味的真实工程逻辑。</p>
       </div>
 
-      <!-- Pillar 2: 5-Constant HVAC + Source Odor Removal + Humidifier + Pet-Safe Aroma -->
-      <div class="principle-card">
-        <div class="principle-head">
-          <span class="principle-tag bronze">核心模块二 · 绝非香水盖臭味</span>
-          <h3 class="principle-title">五恒空调 × 源头除味 × 加湿 × 舒缓香氛协同原理</h3>
-          <p class="principle-sub">三步空气治理接力：先从源头抽排分解氨味，再微雾恒湿沉降浮毛，最后才释放宠物安全级淡雅香氛。</p>
+      <!-- Interactive 5-Constant Selector -->
+      <div class="fc-tabs" role="tablist" aria-label="五恒系统原理切换">
+        <button type="button" class="fc-tab active" data-fc="temp" role="tab" aria-selected="true">
+          <span class="fc-tab-num">01 / 恒温</span>
+          <span class="fc-tab-name">水辐射无风感</span>
+          <span class="fc-tab-hint">顶/墙毛细管网匀温</span>
+        </button>
+        <button type="button" class="fc-tab" data-fc="hum" role="tab" aria-selected="false">
+          <span class="fc-tab-num">02 / 恒湿</span>
+          <span class="fc-tab-name">温湿独立控制</span>
+          <span class="fc-tab-hint">除湿 + 医用微雾加湿</span>
+        </button>
+        <button type="button" class="fc-tab" data-fc="oxy" role="tab" aria-selected="false">
+          <span class="fc-tab-num">03 / 恒氧</span>
+          <span class="fc-tab-name">下送顶排隔离</span>
+          <span class="fc-tab-hint">新风湖 + 舱间微负压</span>
+        </button>
+        <button type="button" class="fc-tab" data-fc="clean" role="tab" aria-selected="false">
+          <span class="fc-tab-num">04 / 恒洁</span>
+          <span class="fc-tab-name">四级源头除味</span>
+          <span class="fc-tab-hint">除氨分解 + 安全香氛</span>
+        </button>
+        <button type="button" class="fc-tab" data-fc="quiet" role="tab" aria-selected="false">
+          <span class="fc-tab-num">05 / 恒静</span>
+          <span class="fc-tab-name">零室内风机</span>
+          <span class="fc-tab-hint">底噪 &lt;26–30dB 降应激</span>
+        </button>
+      </div>
+
+      <!-- Dynamic Spotlight Card -->
+      <div class="fc-spotlight">
+        <div class="fc-visual">
+          <div id="fcSvgWrap" aria-label="五恒系统原理示意图"></div>
+          <div class="fc-visual-cap">
+            <span id="fcCapLeft">气流与热交换结构示意</span>
+            <span id="fcCapRight" style="color:var(--pine); font-weight:600;">无强风直吹 · 零扬尘</span>
+          </div>
         </div>
 
-        <div class="principle-steps">
-          <div class="p-step">
-            <div class="p-step-num bronze">01</div>
-            <div>
-              <div class="p-step-title">第一步 · 源头定向抽排与除味分解</div>
-              <div class="p-step-desc">每间寄养舱独立微负压定向排风，异味不外溢；配合医疗级高效滤网（拦截浮毛与飞沫、阻断猫鼻支/猫瘟/犬窝咳交叉感染）与宠物专用除氨除硫化氢催化净味层，从分子源头分解猫尿氨气、排泄异味和犬体皮脂味。</div>
-            </div>
+        <div class="fc-detail">
+          <div class="fc-detail-head">
+            <h4 class="fc-detail-title" id="fcDetailTitle">恒温 · 水循环辐射末端（无风感匀温）</h4>
+            <span class="fc-metric-pill" id="fcMetricPill">全屋温差 &lt;1°C · 零吹风</span>
           </div>
 
-          <div class="p-step">
-            <div class="p-step-num bronze">02</div>
-            <div>
-              <div class="p-step-title">第二步 · 医用级微雾恒湿加湿</div>
-              <div class="p-step-desc">空调制冷/制热易致室内干燥，医用级纯净无白粉微雾系统将湿度精准稳定在 48%–55% RH，不仅有效沉降空气浮毛，更能呵护宠物呼吸道黏膜与被毛皮肤不干燥起屑。</div>
-            </div>
+          <div class="fc-block">
+            <div class="fc-block-label">底层物理原理</div>
+            <div class="fc-block-text" id="fcPhysics">顶面与墙面暗敷毛细管网/辐射板，夏季循环 16–18°C 冷水、冬季循环 30–35°C 温水，通过温和均匀的热辐射实现全屋控温（温差 &lt;1°C），彻底取消传统空调的高速风机直吹。</div>
           </div>
 
-          <div class="p-step">
-            <div class="p-step-num bronze">03</div>
-            <div>
-              <div class="p-step-title">第三步 · 宠物安全级舒缓香氛</div>
-              <div class="p-step-desc">在空气彻底净味达标后，前厅与过道按微量释放宠物安全无毒植物舒缓香氛（严格剔除茶树、尤加利等对猫狗有害精油），让宠主进门即享高端酒店级清爽体验，同时帮助毛孩子缓解寄养应激。</div>
-            </div>
+          <div class="fc-block">
+            <div class="fc-block-label bronze">对宠物门店的直接价值</div>
+            <div class="fc-block-text" id="fcValue">彻底告别冷风直吹带来的两大痛点：既不会把满屋猫毛、皮屑和飞沫病毒吹得漫天飞扬，也不会让刚洗完澡、幼龄或体弱的猫狗受凉感冒与应激。</div>
+          </div>
+
+          <div class="fc-ai-hook" id="fcAiHook">AI 中枢自动调控：夜间或监测到病宠体征偏高时，自动微调水温至柔和稳温曲线，全程无需店员手动调温。</div>
+        </div>
+      </div>
+
+      <!-- Clean 3-Row Comparison Strip -->
+      <div class="fc-compare">
+        <div class="fc-cmp-head">
+          <div>核心维度</div>
+          <div>普通商用空调</div>
+          <div>AI 托管 · 医院级五恒系统</div>
+        </div>
+        <div class="fc-cmp-row">
+          <div class="fc-cmp-dim">控温方式</div>
+          <div class="fc-cmp-old">强风直吹，冷热不均，把浮毛、皮屑与飞沫吹得满屋扬尘</div>
+          <div class="fc-cmp-new">顶/墙水辐射无风感匀温（全屋温差 &lt;1°C），零吹风、零扬尘，洗护/体弱宠不受凉</div>
+        </div>
+        <div class="fc-cmp-row">
+          <div class="fc-cmp-dim">除味防传染</div>
+          <div class="fc-cmp-old">室内空气反复内循环串味，猫尿氨味挥之不去，只能靠喷香水硬盖臭味</div>
+          <div class="fc-cmp-new">下送顶排微负压源头抽排 + 四级医疗净滤除氨分解 + 彻底净味后再微量释放宠物安全舒缓香氛</div>
+        </div>
+        <div class="fc-cmp-row">
+          <div class="fc-cmp-dim">运维方式</div>
+          <div class="fc-cmp-old">店员每天反复手动调温度、开关排风扇与除湿机，夜班无人管易出事故</div>
+          <div class="fc-cmp-new">AI 中枢全自动联动托管（排泄瞬间自动拉高除味、体征异常自动柔和恒温、夜间自动进入静音档）</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compact 3-Column AI Health Sensor Terminal Principles -->
+    <div class="sensor-strip">
+      <div class="fc-head" style="margin-bottom:0;">
+        <div>
+          <span class="principle-tag">医院级非接触感知终端</span>
+          <h3 class="fc-title">AI 健康传感终端工作原理（不戴项圈、不抽血如何测得准？）</h3>
+        </div>
+        <p class="fc-sub">零穿戴、零强光、零应激，24 小时静默采集个体基线，发现异常趋势直接打包证据链对接合作医院。</p>
+      </div>
+      <div class="sensor-grid">
+        <div class="p-step">
+          <div class="p-step-num">01</div>
+          <div>
+            <div class="p-step-title">4K 光学 + 无红曝不可见夜视</div>
+            <div class="p-step-desc">夜间零红点、零强光不惊扰猫狗深睡，白天黑夜 24 小时清晰留痕，彻底消灭纠纷。</div>
           </div>
         </div>
-
-        <div class="principle-note bronze">体验跃迁：进门零宠物异味 + 26dB 静音恒温 + 独立新风隔离，3 秒建立高端门店信任感。</div>
+        <div class="p-step">
+          <div class="p-step-num">02</div>
+          <div>
+            <div class="p-step-title">双光谱红外热成像</div>
+            <div class="p-step-desc">可见光精准叠加热像分布，隔空捕捉眼角发烧趋势以及关节、皮肤或切口的局部发炎升温。</div>
+          </div>
+        </div>
+        <div class="p-step">
+          <div class="p-step-num">03</div>
+          <div>
+            <div class="p-step-title">非接触微动 + 个体基线比对</div>
+            <div class="p-step-desc">熟睡时自动采集静息呼吸趋势，只与宠物自己的历史健康基线比对，大幅压低误报率。</div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -3172,6 +3464,156 @@
     requestAnimationFrame(drawWave);
   }
   drawWave();
+
+  /* ── 3.5. Interactive 5-Constant System Principles ── */
+  const fiveConstData = {
+    temp: {
+      title: '恒温 · 水循环辐射末端（无风感匀温）',
+      metric: '全屋温差 <1°C · 零吹风',
+      capLeft: '顶/墙毛细管网辐射控温示意',
+      capRight: '夏 16–18°C 冷水 · 冬 30–35°C 温水',
+      physics: '顶面与墙面暗敷毛细管网/辐射板，夏季循环 16–18°C 冷水、冬季循环 30–35°C 温水，通过温和均匀的热辐射实现全屋控温（全屋温差 <1°C），彻底取消传统空调的高速风机直吹。',
+      value: '彻底告别强风直吹带来的两大痛点：既不会把满屋浮毛、皮屑和飞沫病毒吹得漫天飞扬，也不会让刚洗完澡、幼龄或体弱的猫狗着凉感冒与应激。',
+      aiHook: 'AI 中枢自动调控：夜间或监测到病宠体征偏高时，自动微调水温至柔和稳温曲线，全程无需店员手动调温。',
+      svg: `<svg viewBox="0 0 380 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="16" y="14" width="348" height="162" rx="12" fill="#F7F6F2" stroke="#E2DED4"/>
+        <rect x="34" y="24" width="312" height="22" rx="6" fill="#E6F1EF" stroke="#0F5149" stroke-width="1.4"/>
+        <path d="M52 35 H328" stroke="#0F5149" stroke-width="2.5" stroke-dasharray="10 6"/>
+        <text x="190" y="39" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F5149">顶/墙暗敷毛细管网（夏 16–18°C / 冬 30–35°C 循环水）</text>
+        <g stroke="#0F5149" stroke-width="1.5" stroke-linecap="round" opacity="0.7">
+          <path d="M84 56 C80 68 88 76 84 88"/><path d="M137 56 C133 68 141 76 137 88"/>
+          <path d="M190 56 C186 68 194 76 190 88"/><path d="M243 56 C239 68 247 76 243 88"/>
+          <path d="M296 56 C292 68 300 76 296 88"/>
+        </g>
+        <rect x="64" y="102" width="252" height="56" rx="10" fill="#FFFFFF" stroke="#D8D3C8"/>
+        <text x="190" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="#18181B">柔和热辐射匀温 · 全舱 24.0°C（温差 &lt;1°C）</text>
+        <text x="190" y="146" text-anchor="middle" font-size="10.5" fill="#6B6862">无高速吹风口 · 不扬浮毛 · 洗护后及体弱猫狗不受凉</text>
+      </svg>`
+    },
+    hum: {
+      title: '恒湿 · 温湿度独立控制（除湿 + 医用微雾加湿）',
+      metric: '精准锁死 45%–55% RH',
+      capLeft: '温湿解耦 + AI 露点防结露示意',
+      capRight: '梅雨强除湿 · 干燥季微雾加湿',
+      physics: '采用独立新风除湿/医用微雾加湿一体机，把温度与湿度彻底解耦控制，配合 AI 露点防结露算法，全年将室内湿度精准锁定在 45%–55% RH 黄金区间。',
+      value: '梅雨闷热季强力除湿，有效预防猫藓、湿疹滋生与宠物中暑；秋冬干燥季释放纯净无白粉微雾，帮助沉降空气浮毛并呵护宠物呼吸道与皮肤毛发不干燥。',
+      aiHook: 'AI 中枢自动调控：实时联动温湿度与露点传感器，异常呼吸时自动微调至 52% RH 护喉档，防墙面结露零人工值守。',
+      svg: `<svg viewBox="0 0 380 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="16" y="14" width="348" height="162" rx="12" fill="#F7F6F2" stroke="#E2DED4"/>
+        <rect x="30" y="34" width="102" height="56" rx="9" fill="#FFFFFF" stroke="#B47B38" stroke-width="1.4"/>
+        <text x="81" y="57" text-anchor="middle" font-size="11" font-weight="700" fill="#8C5B1F">梅雨闷热季</text>
+        <text x="81" y="75" text-anchor="middle" font-size="10" fill="#6B6862">独立强力除湿</text>
+        <rect x="248" y="34" width="102" height="56" rx="9" fill="#FFFFFF" stroke="#0F5149" stroke-width="1.4"/>
+        <text x="299" y="57" text-anchor="middle" font-size="11" font-weight="700" fill="#0F5149">秋冬干燥季</text>
+        <text x="299" y="75" text-anchor="middle" font-size="10" fill="#6B6862">医用微雾加湿</text>
+        <path d="M136 62 H158 M222 62 H244" stroke="#0F5149" stroke-width="1.8"/>
+        <rect x="158" y="36" width="64" height="52" rx="10" fill="#0F5149"/>
+        <text x="190" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">45–55%</text>
+        <text x="190" y="74" text-anchor="middle" font-size="9.5" fill="#E8C088">RH 黄金区</text>
+        <rect x="30" y="108" width="320" height="50" rx="10" fill="#E6F1EF" stroke="#0F5149" stroke-opacity="0.25"/>
+        <text x="190" y="129" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F5149">AI 露点防结露算法 + 无白粉微雾沉降浮毛</text>
+        <text x="190" y="147" text-anchor="middle" font-size="10" fill="#52525B">防猫藓湿疹中暑 · 润泽呼吸道黏膜与被毛皮肤</text>
+      </svg>`
+    },
+    oxy: {
+      title: '恒氧 · 下送顶排“新风湖”置换 + 舱间压差隔离',
+      metric: 'CO₂ <1000 ppm · 舱间零串气',
+      capLeft: '下送顶排单向气流 + 微负压隔离示意',
+      capRight: '阻断猫鼻支/犬窝咳空气交叉感染',
+      physics: '24 小时低风速从低侧缓缓送入洁净新风形成地面“新风湖”，受热废气与异味自然上升由顶部集中抽排，维持 CO₂ <1000 ppm；每个寄养舱/病房保持独立微负压压差隔离。',
+      value: '各寄养舱空气单向直流、绝不相互串气，从物理气流路径直接阻断猫鼻支、猫瘟、犬窝咳等呼吸道病原体的空气交叉感染，顾客寄养彻底放心。',
+      aiHook: 'AI 中枢自动调控：监测到舱内进食排泄瞬间，自动拉高该单舱微负压排风 3 分钟，异味不外溢即回落静音档。',
+      svg: `<svg viewBox="0 0 380 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="16" y="14" width="348" height="162" rx="12" fill="#F7F6F2" stroke="#E2DED4"/>
+        <rect x="34" y="42" width="146" height="112" rx="10" fill="#FFFFFF" stroke="#0F5149" stroke-width="1.3"/>
+        <rect x="200" y="42" width="146" height="112" rx="10" fill="#FFFFFF" stroke="#0F5149" stroke-width="1.3"/>
+        <text x="107" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#C23B22">↑ 顶部集中抽排废气</text>
+        <text x="273" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#C23B22">↑ 顶部集中抽排废气</text>
+        <text x="107" y="88" text-anchor="middle" font-size="11.5" font-weight="700" fill="#18181B">VIP-01 独立微负压舱</text>
+        <text x="273" y="88" text-anchor="middle" font-size="11.5" font-weight="700" fill="#18181B">VIP-02 独立微负压舱</text>
+        <rect x="48" y="126" width="118" height="20" rx="5" fill="#E6F1EF"/>
+        <rect x="214" y="126" width="118" height="20" rx="5" fill="#E6F1EF"/>
+        <text x="107" y="140" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0F5149">低侧缓送洁净“新风湖”</text>
+        <text x="273" y="140" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0F5149">低侧缓送洁净“新风湖”</text>
+        <line x1="190" y1="44" x2="190" y2="152" stroke="#B47B38" stroke-width="2" stroke-dasharray="4 3"/>
+        <rect x="155" y="100" width="70" height="18" rx="9" fill="#B47B38"/>
+        <text x="190" y="113" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">压差零串气</text>
+      </svg>`
+    },
+    clean: {
+      title: '恒洁 · 四级医疗净滤 + 源头除氨除味 + 安全香氛',
+      metric: 'H13 HEPA 99.97% · 源头分解氨味',
+      capLeft: '四级空气净化接力（绝非香水盖臭）',
+      capRight: '净味达标后再微量释放安全香氛',
+      physics: '① 前置可清洗毛发拦截网（防风道堵塞）→ ② 初/中效 + H13 医疗级 HEPA 滤网（拦截 99.97% PM2.5 与飞沫）→ ③ 宠物专用催化分解层（分子级分解猫尿氨气、硫化氢与皮脂味）→ ④ 彻底净味后微量释放宠物安全无毒植物舒缓香氛。',
+      value: '绝不是普通门店拿廉价香水硬盖猫尿臭味！先从源头把氨味与浮毛彻底抽排分解干净，再呈现高端酒店般的淡雅清爽氛围，进门 3 秒赢下第一印象。',
+      aiHook: 'AI 中枢自动调控：联动除味强度与香氛释放量，严格剔除对猫狗有害精油，按在舱宠物敏感度自动切换舒缓或纯新风档。',
+      svg: `<svg viewBox="0 0 380 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="16" y="14" width="348" height="162" rx="12" fill="#F7F6F2" stroke="#E2DED4"/>
+        <rect x="26" y="42" width="72" height="80" rx="9" fill="#FFFFFF" stroke="#D8D3C8"/>
+        <text x="62" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="#0F5149">① 前置网</text>
+        <text x="62" y="85" text-anchor="middle" font-size="9.5" fill="#6B6862">拦截浮毛</text>
+        <text x="62" y="100" text-anchor="middle" font-size="9.5" fill="#6B6862">防堵易洗</text>
+        <rect x="110" y="42" width="72" height="80" rx="9" fill="#FFFFFF" stroke="#0F5149" stroke-width="1.3"/>
+        <text x="146" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="#0F5149">② H13 滤网</text>
+        <text x="146" y="85" text-anchor="middle" font-size="9.5" fill="#6B6862">99.97%</text>
+        <text x="146" y="100" text-anchor="middle" font-size="9.5" fill="#6B6862">飞沫病毒</text>
+        <rect x="194" y="42" width="74" height="80" rx="9" fill="#E6F1EF" stroke="#0F5149" stroke-width="1.5"/>
+        <text x="231" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="#0F5149">③ 催化除味</text>
+        <text x="231" y="85" text-anchor="middle" font-size="9.5" fill="#18181B">源头分解</text>
+        <text x="231" y="100" text-anchor="middle" font-size="9.5" fill="#18181B">氨气/皮脂</text>
+        <rect x="280" y="42" width="74" height="80" rx="9" fill="#F6EFE6" stroke="#B47B38" stroke-width="1.4"/>
+        <text x="317" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="#8C5B1F">④ 安全香氛</text>
+        <text x="317" y="85" text-anchor="middle" font-size="9.5" fill="#6B6862">净味后释放</text>
+        <text x="317" y="100" text-anchor="middle" font-size="9.5" fill="#6B6862">0 刺激舒缓</text>
+        <text x="104" y="85" text-anchor="middle" font-size="12" font-weight="700" fill="#0F5149">→</text>
+        <text x="188" y="85" text-anchor="middle" font-size="12" font-weight="700" fill="#0F5149">→</text>
+        <text x="274" y="85" text-anchor="middle" font-size="12" font-weight="700" fill="#B47B38">→</text>
+        <text x="190" y="152" text-anchor="middle" font-size="11" font-weight="600" fill="#0F5149">先源头分解异味 · 再微量舒缓留香 · 彻底拒绝香水盖臭</text>
+      </svg>`
+    },
+    quiet: {
+      title: '恒静 · 无室内风机（底噪 <26–30dB）',
+      metric: '室内底噪 24–26dB · 零启停轰鸣',
+      capLeft: '设备间隔离降噪 + 无声水辐射示意',
+      capRight: '保护猫狗灵敏听觉 · 大幅降应激',
+      physics: '室内控温完全由无声水流辐射完成，热泵主机与新风除湿主机全部隔离在独立设备间并做减震消声处理，寄养区与前厅彻底取消室内风机启停轰鸣。',
+      value: '猫狗听觉比人类灵敏数倍，传统商用空调的呼啸风声与压缩机启停极易诱发寄养焦虑、拒食或应激反应；恒静 26dB 图书馆级环境让毛孩子更快安稳入睡。',
+      aiHook: 'AI 中枢自动调控：夜间自动切入 24dB 深度静音护航档，让静息呼吸微动监测更纯净、宠物睡眠质量更高。',
+      svg: `<svg viewBox="0 0 380 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="16" y="14" width="348" height="162" rx="12" fill="#F7F6F2" stroke="#E2DED4"/>
+        <rect x="30" y="38" width="114" height="114" rx="10" fill="#ECEAE3" stroke="#C6C1B5"/>
+        <text x="87" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#52525B">独立设备间</text>
+        <text x="87" y="95" text-anchor="middle" font-size="9.5" fill="#6B6862">主机隔离减震</text>
+        <text x="87" y="112" text-anchor="middle" font-size="9.5" fill="#6B6862">消声风管缓冲</text>
+        <rect x="156" y="34" width="10" height="122" rx="4" fill="#0F5149"/>
+        <rect x="180" y="38" width="170" height="114" rx="10" fill="#FFFFFF" stroke="#0F5149" stroke-width="1.5"/>
+        <text x="265" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#0F5149">寄养看护区 · 零室内风机</text>
+        <text x="265" y="102" text-anchor="middle" font-size="22" font-weight="700" fill="#18181B">24–26 dB</text>
+        <text x="265" y="126" text-anchor="middle" font-size="10" fill="#6B6862">图书馆级静谧 · 告别猫狗听觉应激</text>
+      </svg>`
+    }
+  };
+
+  const fcTabs = document.querySelectorAll('.fc-tab');
+  function setFiveConst(key) {
+    const d = fiveConstData[key];
+    fcTabs.forEach(t => {
+      const isAct = t.dataset.fc === key;
+      t.classList.toggle('active', isAct);
+      t.setAttribute('aria-selected', isAct ? 'true' : 'false');
+    });
+    document.getElementById('fcSvgWrap').innerHTML = d.svg;
+    document.getElementById('fcCapLeft').textContent = d.capLeft;
+    document.getElementById('fcCapRight').textContent = d.capRight;
+    document.getElementById('fcDetailTitle').textContent = d.title;
+    document.getElementById('fcMetricPill').textContent = d.metric;
+    document.getElementById('fcPhysics').textContent = d.physics;
+    document.getElementById('fcValue').textContent = d.value;
+    document.getElementById('fcAiHook').textContent = d.aiHook;
+  }
+  fcTabs.forEach(t => t.addEventListener('click', () => setFiveConst(t.dataset.fc)));
+  setFiveConst('temp');
 
   /* ── 4. Revenue & Split Calculator ── */
   const sCages = document.getElementById('sCages');
