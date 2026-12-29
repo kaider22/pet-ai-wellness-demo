@@ -1288,6 +1288,76 @@
     color: var(--crimson);
     font-weight: 500;
   }
+  .ai-decision-bar {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    background: rgba(15, 81, 73, 0.09);
+    border: 1px dashed rgba(15, 81, 73, 0.28);
+    font-size: 12px;
+    color: var(--pine);
+    line-height: 1.5;
+    font-weight: 500;
+  }
+  .ai-decision-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--pine);
+    color: #FFFFFF;
+    font-size: 10.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .hvac-strip.alert .ai-decision-bar {
+    background: rgba(194, 59, 34, 0.1);
+    border-color: rgba(194, 59, 34, 0.34);
+    color: var(--crimson);
+  }
+  .hvac-strip.alert .ai-decision-tag {
+    background: var(--crimson);
+  }
+  .ai-brain-banner {
+    margin-bottom: 22px;
+    padding: 18px 22px;
+    border-radius: var(--radius-md);
+    background: var(--pine);
+    color: #FFFFFF;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .ai-brain-flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .ai-brain-node {
+    padding: 5px 11px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+  .ai-brain-arrow {
+    color: #E8C088;
+    font-weight: 700;
+  }
+  .ai-brain-sub {
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.86);
+    line-height: 1.5;
+  }
 
   /* Mode 2: 3-Step Alert Funnel */
   .funnel-box {
@@ -2327,9 +2397,9 @@
           <div class="hvac-top">
             <div class="hvac-badge">
               <span class="hvac-dot"></span>
-              <span id="hvacBadgeText">大屏实时环境联控 · 医院级五恒空调 × 医用微雾加湿 × 宠物安全香氛</span>
+              <span id="hvacBadgeText">AI 中枢全自动联动运行中 · 五恒空调 × 源头除味 × 医用加湿 × 舒缓香氛（零人工折腾）</span>
             </div>
-            <button type="button" class="hvac-aroma-toggle" id="aromaToggleBtn">香氛：舒缓模式（点击切换）</button>
+            <button type="button" class="hvac-aroma-toggle" id="aromaToggleBtn">香氛：舒缓模式（演示切换）</button>
           </div>
           <div class="hvac-pills">
             <span class="hvac-pill">恒温 <strong id="pillTemp">24.0°C</strong></span>
@@ -2340,7 +2410,11 @@
             <span class="hvac-pill">除味 <strong id="pillOdor">源头分解 · 氨味净化优</strong></span>
             <span class="hvac-pill">香氛 <strong id="pillAroma">宠物安全 · 舒缓模式</strong></span>
           </div>
-          <div class="hvac-text" id="hvacText">微负压源头除氨除味（绝非香水遮盖）· 医用级微雾恒湿呵护呼吸道与毛发 · 0 刺激植物舒缓香氛缓解应激</div>
+          <div class="ai-decision-bar" id="aiDecisionBar">
+            <span class="ai-decision-tag">AI 自动调控决策</span>
+            <span id="aiDecisionText">AI 自动托管：监测到进食排泄后自动拉高舱内微负压除味 3 分钟，已自动回落 26dB 静音恒温恒湿档</span>
+          </div>
+          <div class="hvac-text" id="hvacText">全店环境与看护设备均由 AI 中枢 24 小时自动联动闭环，无需店员手动开关折腾</div>
         </div>
 
         <!-- Mode 2: 3-Step Alert Escalation Funnel -->
@@ -2435,9 +2509,20 @@
     <div class="section-head">
       <div>
         <div class="eyebrow">硬核原理解密 · 看懂为什么别人抄不走</div>
-        <h2 class="section-title">设备工作原理 &amp; 宠物店源头除味机制</h2>
-        <p class="section-lead">既讲清楚「不戴项圈、不抽血怎么测得准」，也讲透「为什么进门完全没有猫尿味和狗味——绝不是靠廉价香水硬盖臭味」。</p>
+        <h2 class="section-title">AI 中枢全自动联动原理 &amp; 宠物店源头除味机制</h2>
+        <p class="section-lead">全店所有系统均由 AI 中枢统一自动联动运行，零人工手动折腾——既讲清楚「不戴项圈、不抽血怎么测得准」，也讲透「为什么进门完全没有猫尿味和狗味」。</p>
       </div>
+    </div>
+
+    <div class="ai-brain-banner">
+      <div class="ai-brain-flow">
+        <span class="ai-brain-node">AI 大脑实时感知</span>
+        <span class="ai-brain-arrow">→</span>
+        <span class="ai-brain-node">毫秒级自动决策</span>
+        <span class="ai-brain-arrow">→</span>
+        <span class="ai-brain-node">统一自动调度：五恒空调 / 源头除味 / 微雾加湿 / 舒缓香氛 / 看护告警</span>
+      </div>
+      <div class="ai-brain-sub">24 小时无人值守智能闭环 · 店员无需手动切换任何设备开关</div>
     </div>
 
     <div class="principles-grid">
@@ -2837,7 +2922,7 @@
       wxBtnClass: 'wx-cta-btn',
       wxBtnText: '一键预约合作医院复查 / 临床基因建档',
       hvacAlert: false,
-      hvacBadge: '大屏实时环境联控 · 医院级五恒空调 × 医用微雾加湿 × 宠物安全香氛',
+      hvacBadge: 'AI 中枢全自动联动运行中 · 五恒空调 × 源头除味 × 医用加湿 × 舒缓香氛（零人工折腾）',
       pillTemp: '24.0°C',
       pillHum: '50% RH · 微雾加湿中',
       pillOxy: '独立新风',
@@ -2845,8 +2930,9 @@
       pillQuiet: '26dB',
       pillOdor: '源头分解 · 氨味净化优',
       pillAroma: '宠物安全 · 舒缓模式',
-      hvacText: '微负压源头除氨除味（绝非香水遮盖）· 医用级微雾恒湿呵护呼吸道与毛发 · 0 刺激植物舒缓香氛缓解应激',
-      wxHvacText: '舱内五恒与舒缓环境：恒温 24.0°C · 医用微雾恒湿 50% RH · 独立新风 HEPA 99.97% · 恒静 26dB · 宠物安全香氛舒缓中'
+      aiDecision: 'AI 自动托管：监测到进食排泄后自动拉高舱内微负压除味 3 分钟，已自动回落 26dB 静音恒温恒湿档',
+      hvacText: '全店环境与看护设备均由 AI 中枢 24 小时自动联动闭环，无需店员手动开关折腾',
+      wxHvacText: 'AI 全自动环境托管：恒温 24.0°C · 微雾恒湿 50% RH · 源头除味净化优 · 独立新风 26dB · 宠物安全香氛舒缓中'
     },
     alert: {
       pillClass: 'status-pill alert',
@@ -2873,7 +2959,7 @@
       wxBtnClass: 'wx-cta-btn alert',
       wxBtnText: '一键预约合作医院急查绿色通道',
       hvacAlert: true,
-      hvacBadge: '异常自动联控 · 五恒空调稳温 × 微雾护喉加湿 × 情绪安抚香氛',
+      hvacBadge: 'AI 中枢全自动应急联动 · 稳温护喉 × 情绪安抚 × 三级告警同步执行',
       pillTemp: '24.5°C 柔和稳温',
       pillHum: '52% RH · 护喉微雾',
       pillOxy: '独立新风增强',
@@ -2881,8 +2967,9 @@
       pillQuiet: '24dB 静音',
       pillOdor: '强效除味 · 氨味净化优',
       pillAroma: '情绪安抚 · 舒缓应激',
-      hvacText: '已自动联动五恒中央空调维持 24.5°C 柔和送风，医用微雾加湿维持 52% RH 呵护呼吸道，并开启宠物安全情绪安抚香氛减少应激',
-      wxHvacText: '五恒与香氛已联动：自动稳温 24.5°C 柔和送风（24dB）· 医用微雾加湿 52% RH · 开启宠物安全情绪安抚香氛'
+      aiDecision: 'AI 自动联动：检测到呼吸加速与眼角升温 → 自动切换柔和恒温 24.5°C + 微雾加湿 52% + 舱端舒缓语音安抚 + 锁定高清证据直推值班手机',
+      hvacText: '全程由 AI 中枢毫秒级自动调度执行，零人工手动介入延迟，最大限度降低夜间病宠应激风险',
+      wxHvacText: 'AI 中枢已自动联动：切换柔和恒温 24.5°C（24dB）· 微雾加湿 52% RH · 舱端安抚语音与情绪舒缓香氛已同步开启'
     },
     gene: {
       pillClass: 'status-pill gene',
@@ -2909,7 +2996,7 @@
       wxBtnClass: 'wx-cta-btn gene',
       wxBtnText: '一键预约合作医院复查 / 临床基因建档',
       hvacAlert: false,
-      hvacBadge: '大屏实时环境联控 · 医院级五恒空调 × 医用微雾加湿 × 宠物安全香氛',
+      hvacBadge: 'AI 中枢全自动联动运行中 · 基因定向盯防 × 舒缓降应激自动策略',
       pillTemp: '24.0°C',
       pillHum: '50% RH · 微雾加湿中',
       pillOxy: '独立新风',
@@ -2917,8 +3004,9 @@
       pillQuiet: '26dB',
       pillOdor: '源头分解 · 氨味净化优',
       pillAroma: '宠物安全 · 舒缓模式',
-      hvacText: '微负压源头除氨除味（绝非香水遮盖）· 医用级微雾恒湿呵护呼吸道与毛发 · 0 刺激植物舒缓香氛缓解应激',
-      wxHvacText: '舱内五恒与舒缓环境：恒温 24.0°C · 医用微雾恒湿 50% RH · 独立新风 HEPA 99.97% · 恒静 26dB · 宠物安全香氛舒缓中'
+      aiDecision: 'AI 自动联动：结合品种基因重点盯防标签 → 自动开启舒缓植物香氛降应激 + 强化饮水排泄与局部热区追踪',
+      hvacText: '根据宠物品种基因档案自动下发专属环境与巡检策略，无需店员手动设置参数',
+      wxHvacText: 'AI 基因专属环境托管：恒温 24.0°C · 微雾恒湿 50% RH · 源头除味优 · 自动开启舒缓植物香氛降应激'
     }
   };
 
@@ -3020,6 +3108,7 @@
     document.getElementById('pillQuiet').textContent = c.pillQuiet;
     document.getElementById('pillOdor').textContent = c.pillOdor;
     document.getElementById('pillAroma').textContent = aromaCalmMode ? c.pillAroma : '纯新风净味（暂停）';
+    document.getElementById('aiDecisionText').textContent = c.aiDecision;
     document.getElementById('hvacText').textContent = c.hvacText;
 
     const wxHvac = document.getElementById('wxHvacBar');
