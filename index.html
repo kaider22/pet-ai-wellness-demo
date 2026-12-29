@@ -1178,6 +1178,117 @@
   .rr-val.gene { color: var(--bronze); }
   .rr-unit { font-size: 12px; color: var(--muted); }
 
+  /* Cabin 5-Constant HVAC + Humidifier + Pet-Safe Aroma Dashboard Bar */
+  .hvac-strip {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 15px;
+    border-radius: 12px;
+    background: var(--pine-light);
+    border: 1px solid rgba(15, 81, 73, 0.16);
+    transition: background 0.3s var(--ease), border-color 0.3s var(--ease);
+  }
+  .hvac-strip.alert {
+    background: var(--crimson-light);
+    border-color: rgba(194, 59, 34, 0.24);
+  }
+  .hvac-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .hvac-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--pine);
+    line-height: 1.4;
+  }
+  .hvac-strip.alert .hvac-badge {
+    color: var(--crimson);
+  }
+  .hvac-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--pine);
+    flex-shrink: 0;
+  }
+  .hvac-strip.alert .hvac-dot {
+    background: var(--crimson);
+  }
+  .hvac-aroma-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(15, 81, 73, 0.24);
+    background: #FFFFFF;
+    color: var(--pine);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    transition: all 0.2s var(--ease);
+  }
+  .hvac-aroma-toggle:hover {
+    background: var(--pine);
+    color: #FFFFFF;
+    border-color: var(--pine);
+  }
+  .hvac-strip.alert .hvac-aroma-toggle {
+    border-color: rgba(194, 59, 34, 0.3);
+    color: var(--crimson);
+  }
+  .hvac-strip.alert .hvac-aroma-toggle:hover {
+    background: var(--crimson);
+    color: #FFFFFF;
+  }
+  .hvac-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .hvac-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(15, 81, 73, 0.14);
+    font-size: 11.5px;
+    color: var(--ink);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .hvac-pill strong {
+    color: var(--pine);
+    font-weight: 600;
+  }
+  .hvac-strip.alert .hvac-pill {
+    border-color: rgba(194, 59, 34, 0.18);
+  }
+  .hvac-strip.alert .hvac-pill strong {
+    color: var(--crimson);
+  }
+  .hvac-text {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .hvac-strip.alert .hvac-text {
+    color: var(--crimson);
+    font-weight: 500;
+  }
+
   /* Mode 2: 3-Step Alert Funnel */
   .funnel-box {
     margin-top: 18px;
@@ -1360,6 +1471,24 @@
     color: var(--ink);
     font-variant-numeric: tabular-nums;
   }
+  .wx-hvac-bar {
+    background: #FFFFFF;
+    border: 1px solid rgba(15, 81, 73, 0.18);
+    border-left: 3px solid var(--pine);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 11px;
+    color: var(--pine);
+    line-height: 1.45;
+    font-weight: 500;
+    transition: all 0.3s var(--ease);
+  }
+  .wx-hvac-bar.alert {
+    background: #FFF9F8;
+    border-color: rgba(194, 59, 34, 0.24);
+    border-left-color: var(--crimson);
+    color: var(--crimson);
+  }
   .wx-summary-box {
     background: var(--pine-light);
     border-radius: 12px;
@@ -1408,6 +1537,123 @@
     text-align: center;
     line-height: 1.45;
     padding-top: 2px;
+  }
+
+  /* ── SECTION 3.5: HOW IT WORKS & SOURCE ODOR REMOVAL ── */
+  .principles-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    align-items: stretch;
+  }
+  .principle-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 30px 28px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+  .principle-head {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .principle-tag {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--pine-light);
+    color: var(--pine);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .principle-tag.bronze {
+    background: var(--bronze-light);
+    color: #8C5B1F;
+  }
+  .principle-title {
+    font-family: var(--font-serif);
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+  .principle-sub {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .principle-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .p-step {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 14px;
+    align-items: start;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .p-step-num {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--pine);
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .p-step-num.bronze {
+    background: var(--bronze);
+  }
+  .p-step-title {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .p-step-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .principle-note {
+    margin-top: auto;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: var(--pine-light);
+    color: var(--pine);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .principle-note.bronze {
+    background: var(--bronze-light);
+    color: #8C5B1F;
+  }
+  @media (max-width: 960px) {
+    .principles-grid { grid-template-columns: 1fr; }
+    .monitor-card, .calc-panel, .calc-result, .journey-stage, .journey-card { min-width: 0; max-width: 100%; }
+    .stream-list { grid-template-columns: 1fr; }
+    .funnel-steps { grid-template-columns: 1fr; }
+    .telemetry-strip { grid-template-columns: 1fr; }
+    .rr-box { border-left: none; border-top: 1px solid var(--border); padding-left: 0; padding-top: 10px; text-align: left; display: flex; align-items: baseline; gap: 8px; }
   }
 
   /* ── SECTION 4: REVENUE & SPLIT CALCULATOR ── */
@@ -1659,6 +1905,8 @@
     .hero-frame { aspect-ratio: 4 / 3; }
     .hero-content { left: 28px; bottom: 28px; right: 28px; }
     .footer-compliance { text-align: left; }
+    .stream-list, .funnel-steps, .telemetry-strip, .kpi-pair { grid-template-columns: 1fr; }
+    .calc-panel, .calc-result { padding: 22px 18px; }
   }
 </style>
 </head>
@@ -1677,6 +1925,7 @@
     <nav class="nav-links">
       <a href="#journey">C 端成交动线</a>
       <a href="#live-stage">双屏看护演示</a>
+      <a href="#principles">原理与除味</a>
       <a href="#calculator">门店收益测算</a>
       <a href="#pilot" class="nav-cta">21 天零风险试跑</a>
     </nav>
@@ -1729,14 +1978,27 @@
         </div>
       </div>
 
+      <!-- Interactive Hotspot 4: Hospital-Grade 5-Constant Central HVAC + Humidifier + Pet-Safe Aroma -->
+      <div class="hotspot tip-left" id="hs-hvac" style="left: 59.5%; top: 15.5%;">
+        <button type="button" class="hotspot-btn" aria-expanded="false">
+          <span class="hotspot-pulse"></span>
+          <span>医院级五恒空调 · 加湿与舒缓香氛</span>
+        </button>
+        <div class="hotspot-tip">
+          <div class="hotspot-tip-tag">五恒洁净环境 · 医用加湿 · 宠物安全香氛</div>
+          <div class="hotspot-tip-title">医院级五恒中央空调 + 微雾加湿 + 舒缓香氛</div>
+          <div class="hotspot-tip-desc">24 小时恒温 24.0°C、医用级微雾恒湿 50% RH（护呼吸道与毛发）、恒氧独立新风、恒洁 HEPA 99.97% 防交叉感染、恒静 26dB 零应激，搭配宠物安全级植物舒缓香氛（0 刺激除味、前厅高级感拉满）。</div>
+        </div>
+      </div>
+
       <!-- Editorial Hero Copy -->
       <div class="hero-content">
         <div class="hero-kicker">
           <span class="hero-kicker-dot"></span>
-          <span>宠物门店 × 医院级非接触健康看护</span>
+          <span>宠物门店 × 医院级非接触 AI 看护 × 五恒中央空调 · 医用加湿 · 舒缓香氛</span>
         </div>
         <h1 class="hero-title">把普通宠物店，<br>升级为医院级 AI 健康看护中心</h1>
-        <p class="hero-subtitle">设备零门槛铺进店 · 彻底告别夜班纠纷 · 一份寄养赚三份钱</p>
+        <p class="hero-subtitle">医院级非接触 AI 看护 + 五恒中央空调系统 + 医用级微雾恒湿加湿 + 宠物安全级舒缓香氛 · 零异味防交叉感染 · 一份寄养赚三份钱</p>
         <div class="hero-actions">
           <a href="#journey" class="btn btn-primary">看 C 端成交全动线</a>
           <a href="#calculator" class="btn btn-glass">算门店每月多赚多少钱</a>
@@ -1819,13 +2081,17 @@
             <strong>舱顶暗装传感终端</strong>
             吸顶隐蔽安装，无束缚、无应激，进门一眼看懂「专业级看护舱」。
           </div>
+          <div class="scene-callout" style="left: 24px; top: 122px;">
+            <strong>五恒中央空调 · 医用加湿 · 舒缓香氛</strong>
+            进门零异味淡雅舒缓香氛，恒温 24°C · 微雾恒湿 50% RH · 独立新风防交叉感染 · 26dB 恒静。
+          </div>
           <div class="scene-callout" style="right: 24px; top: 82px;">
             <strong>前台健康总览大屏</strong>
-            全舱呼吸与状态实时绿灯展示，直接打消「把毛孩子留这安不安全」的顾虑。
+            全舱呼吸、五恒温湿度、加湿与香氛状态实时绿灯展示，直接打消安全顾虑。
           </div>
           <div class="scene-caption">
-            <div class="scene-caption-title">可视化专业感，比口头承诺值钱十倍</div>
-            <div class="scene-caption-sub">顾客走进门店 3 秒内，立刻感知这是一家配备医院级非接触看护系统的门店。</div>
+            <div class="scene-caption-title">零异味舒缓香氛 + 五恒微雾恒湿 + 可视化看护，进门即见差距</div>
+            <div class="scene-caption-sub">顾客进门 3 秒闻到 0 刺激宠物安全植物舒缓香氛，感受恒温 50% RH 润泽空气与医院级非接触看护大屏。</div>
           </div>
         </div>
 
@@ -1960,18 +2226,18 @@
 
           <div class="jcard-block">
             <div class="jcard-block-label">门店现场怎么摆</div>
-            <div class="jcard-block-text" id="jcSetup">每间精品玻璃寄养舱顶部吸顶安装一台「医院级非接触 AI 健康传感终端」，前台墙面挂一块全舱健康总览屏，不占营业面积、不改原有装修。</div>
+            <div class="jcard-block-text" id="jcSetup">每间精品玻璃寄养舱顶部暗装「医院级非接触 AI 健康传感终端」，配套「医院级五恒中央空调系统 + 医用级微雾恒湿加湿系统（精准 50% RH 护呼吸道与毛发）+ 宠物安全级舒缓香氛系统（0 刺激除味、高级前厅氛围）」，前台大屏实时联动显示全舱体征与环境指标。</div>
           </div>
 
           <div class="jcard-block">
             <div class="jcard-block-label">店员自然开口话术（不硬推）</div>
-            <div class="jcard-quote" id="jcScript">“姐，您看咱家这几间刚升级成医院级无感看护舱，不用给猫戴东西，呼吸和吃喝拉撒 24 小时都有记录，您出差手机上每天能看简报。”</div>
+            <div class="jcard-quote" id="jcScript">“姐，您一进门闻到的是咱们宠物安全级植物舒缓香氛，完全没有宠物异味——整店配了医院级五恒中央空调加医用级微雾恒湿，50% 黄金湿度不干毛不呛鼻，每间舱独立新风隔离猫鼻支/猫瘟/犬窝咳，加上舱顶无感 AI 看护，您出差手机上每天能看简报。”</div>
           </div>
         </div>
 
         <div class="jcard-money">
           <div class="jcard-money-label">C 端掏钱节点 & 门店赚什么</div>
-          <div class="jcard-money-main" id="jcMoney">顾客主动选择 AI 健康看护舱：寄养单日直接升舱 +¥40~60/天，门店稳拿高比例流水留存。</div>
+          <div class="jcard-money-main" id="jcMoney">零异味舒缓香氛 + 医用微雾恒湿 + 五恒独立新风 + AI 无感看护：顾客进门 3 秒主动升舱 +¥40~60/天，门店稳拿高比例流水留存。</div>
         </div>
       </div>
     </div>
@@ -2056,6 +2322,27 @@
           </div>
         </div>
 
+        <!-- Cabin 5-Constant HVAC + Medical Humidifier + Pet-Safe Aroma Live Dashboard Bar -->
+        <div class="hvac-strip" id="hvacStrip">
+          <div class="hvac-top">
+            <div class="hvac-badge">
+              <span class="hvac-dot"></span>
+              <span id="hvacBadgeText">大屏实时环境联控 · 医院级五恒空调 × 医用微雾加湿 × 宠物安全香氛</span>
+            </div>
+            <button type="button" class="hvac-aroma-toggle" id="aromaToggleBtn">香氛：舒缓模式（点击切换）</button>
+          </div>
+          <div class="hvac-pills">
+            <span class="hvac-pill">恒温 <strong id="pillTemp">24.0°C</strong></span>
+            <span class="hvac-pill">恒湿 <strong id="pillHum">50% RH · 微雾加湿中</strong></span>
+            <span class="hvac-pill">恒氧 <strong id="pillOxy">独立新风</strong></span>
+            <span class="hvac-pill">恒洁 <strong id="pillClean">HEPA 99.97%</strong></span>
+            <span class="hvac-pill">恒静 <strong id="pillQuiet">26dB</strong></span>
+            <span class="hvac-pill">除味 <strong id="pillOdor">源头分解 · 氨味净化优</strong></span>
+            <span class="hvac-pill">香氛 <strong id="pillAroma">宠物安全 · 舒缓模式</strong></span>
+          </div>
+          <div class="hvac-text" id="hvacText">微负压源头除氨除味（绝非香水遮盖）· 医用级微雾恒湿呵护呼吸道与毛发 · 0 刺激植物舒缓香氛缓解应激</div>
+        </div>
+
         <!-- Mode 2: 3-Step Alert Escalation Funnel -->
         <div class="funnel-box" id="funnelBox">
           <div class="funnel-head">
@@ -2120,6 +2407,10 @@
               </div>
             </div>
 
+            <div class="wx-hvac-bar" id="wxHvacBar">
+              舱内五恒与舒缓环境：恒温 24.0°C · 医用微雾恒湿 50% RH · 独立新风 HEPA 99.97% · 恒静 26dB · 宠物安全香氛舒缓中
+            </div>
+
             <div class="wx-summary-box" id="wxSummary">
               今日体征与采食节律均处于理想区间，静息呼吸 22 次/分，体表热像无局部升温迹象，请您安心出差。
             </div>
@@ -2138,14 +2429,103 @@
   </div>
 </section>
 
+<!-- SECTION 3.5: HOW IT WORKS & SOURCE ODOR REMOVAL -->
+<section id="principles" class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">硬核原理解密 · 看懂为什么别人抄不走</div>
+        <h2 class="section-title">设备工作原理 &amp; 宠物店源头除味机制</h2>
+        <p class="section-lead">既讲清楚「不戴项圈、不抽血怎么测得准」，也讲透「为什么进门完全没有猫尿味和狗味——绝不是靠廉价香水硬盖臭味」。</p>
+      </div>
+    </div>
+
+    <div class="principles-grid">
+      <!-- Pillar 1: AI Health Sensor Terminal -->
+      <div class="principle-card">
+        <div class="principle-head">
+          <span class="principle-tag">核心模块一 · 医院级非接触感知</span>
+          <h3 class="principle-title">AI 健康传感终端工作原理</h3>
+          <p class="principle-sub">零穿戴、零强光、零应激，把传统「靠人眼碰运气」变成 24 小时连续个体趋势追踪。</p>
+        </div>
+
+        <div class="principle-steps">
+          <div class="p-step">
+            <div class="p-step-num">01</div>
+            <div>
+              <div class="p-step-title">4K 高清光学 + 无红曝不可见夜视</div>
+              <div class="p-step-desc">白天输出高清实景留痕，夜间自动切换无红曝不可见夜视——舱内零红点、零补光闪烁，完全不惊扰猫狗深睡，夜班异常也能拍清细节。</div>
+            </div>
+          </div>
+
+          <div class="p-step">
+            <div class="p-step-num">02</div>
+            <div>
+              <div class="p-step-title">双光谱红外热成像（可见光叠加热图）</div>
+              <div class="p-step-desc">无需保定、无需插肛温计，通过光学画面与体表热像精准叠加，隔空捕捉眼角发烧趋势以及关节、皮肤或术后切口的局部发炎升温。</div>
+            </div>
+          </div>
+
+          <div class="p-step">
+            <div class="p-step-num">03</div>
+            <div>
+              <div class="p-step-title">非接触微动感知 + 个体基线比对</div>
+              <div class="p-step-desc">在宠物熟睡静止时自动采集静息呼吸节律，系统只与这只宠物自己的历史健康基线比对，而非套用死板统一阈值，大幅压低误报与扰民。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="principle-note">临床逻辑：早发现连续趋势偏移 → 证据链一键直连合作动物医院复查，门店合规零越界。</div>
+      </div>
+
+      <!-- Pillar 2: 5-Constant HVAC + Source Odor Removal + Humidifier + Pet-Safe Aroma -->
+      <div class="principle-card">
+        <div class="principle-head">
+          <span class="principle-tag bronze">核心模块二 · 绝非香水盖臭味</span>
+          <h3 class="principle-title">五恒空调 × 源头除味 × 加湿 × 舒缓香氛协同原理</h3>
+          <p class="principle-sub">三步空气治理接力：先从源头抽排分解氨味，再微雾恒湿沉降浮毛，最后才释放宠物安全级淡雅香氛。</p>
+        </div>
+
+        <div class="principle-steps">
+          <div class="p-step">
+            <div class="p-step-num bronze">01</div>
+            <div>
+              <div class="p-step-title">第一步 · 源头定向抽排与除味分解</div>
+              <div class="p-step-desc">每间寄养舱独立微负压定向排风，异味不外溢；配合医疗级高效滤网（拦截浮毛与飞沫、阻断猫鼻支/猫瘟/犬窝咳交叉感染）与宠物专用除氨除硫化氢催化净味层，从分子源头分解猫尿氨气、排泄异味和犬体皮脂味。</div>
+            </div>
+          </div>
+
+          <div class="p-step">
+            <div class="p-step-num bronze">02</div>
+            <div>
+              <div class="p-step-title">第二步 · 医用级微雾恒湿加湿</div>
+              <div class="p-step-desc">空调制冷/制热易致室内干燥，医用级纯净无白粉微雾系统将湿度精准稳定在 48%–55% RH，不仅有效沉降空气浮毛，更能呵护宠物呼吸道黏膜与被毛皮肤不干燥起屑。</div>
+            </div>
+          </div>
+
+          <div class="p-step">
+            <div class="p-step-num bronze">03</div>
+            <div>
+              <div class="p-step-title">第三步 · 宠物安全级舒缓香氛</div>
+              <div class="p-step-desc">在空气彻底净味达标后，前厅与过道按微量释放宠物安全无毒植物舒缓香氛（严格剔除茶树、尤加利等对猫狗有害精油），让宠主进门即享高端酒店级清爽体验，同时帮助毛孩子缓解寄养应激。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="principle-note bronze">体验跃迁：进门零宠物异味 + 26dB 静音恒温 + 独立新风隔离，3 秒建立高端门店信任感。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- SECTION 4: REVENUE & SPLIT CALCULATOR -->
-<section id="calculator" class="section section-alt">
+<section id="calculator" class="section">
   <div class="container">
     <div class="section-head">
       <div>
         <div class="eyebrow">门店经营账本 · 实时测算</div>
         <h2 class="section-title">一份寄养赚三份钱：算算您的门店每月多赚多少</h2>
-        <p class="section-lead">拖动下方滑块贴合您门店的实际笼位与客流，实时测算「AI 寄养升舱 + 临床基因建档 + 合作医院转诊」三项叠加后的月度新增流水与门店净分成。</p>
+        <p class="section-lead">以「AI 无感看护 + 医院级五恒中央空调环境 + 临床基因建档」三位一体壁垒，彻底拉开与普通社区宠物店的代际差距。拖动下方滑块贴合您门店的实际笼位与客流，实时测算三项叠加后的月度新增流水与门店净分成。</p>
       </div>
     </div>
 
@@ -2253,7 +2633,7 @@
 </section>
 
 <!-- SECTION 5: 21-DAY ZERO-RISK PILOT TIMELINE -->
-<section id="pilot" class="section">
+<section id="pilot" class="section section-alt">
   <div class="container">
     <div class="section-head">
       <div>
@@ -2293,7 +2673,7 @@
   <div class="container footer-inner">
     <div>
       <div class="footer-brand">医院级非接触 AI 健康看护中心 · 门店升级方案</div>
-      <div class="footer-note">适用于精品宠物寄养门店、连锁洗护中心与合作动物医院联合运营</div>
+      <div class="footer-note">构建「AI 无感看护 + 医院级五恒中央空调环境 + 临床基因建档」三位一体壁垒，打造普通社区宠物店无法复制的专业护城河 · 适用于精品宠物寄养门店、连锁洗护中心与合作动物医院联合运营</div>
     </div>
     <div class="footer-compliance">
       合规提示：本系统用于日常行为记录、健康趋势初筛与辅助看护，不替代执业兽医临床诊断。所有异常提示均建议通过合作执业动物医院进行专业临床复查。
@@ -2344,9 +2724,9 @@
     {
       step: "STEP 01 / 05",
       title: "进门 3 秒建立信任：一眼看懂为什么贵得值",
-      setup: "每间精品玻璃寄养舱顶部吸顶安装一台「医院级非接触 AI 健康传感终端」，前台墙面挂一块全舱健康总览屏，不占营业面积、不改原有装修。",
-      script: "“姐，您看咱家这几间刚升级成医院级无感看护舱，不用给猫戴东西，呼吸和吃喝拉撒 24 小时都有记录，您出差手机上每天能看简报。”",
-      money: "顾客主动选择 AI 健康看护舱：寄养单日直接升舱 +¥40~60/天，门店稳拿高比例流水留存。"
+      setup: "每间精品玻璃寄养舱顶部暗装「医院级非接触 AI 健康传感终端」，配套「医院级五恒中央空调系统 + 医用级微雾恒湿加湿系统（精准 50% RH 护呼吸道与毛发）+ 宠物安全级舒缓香氛系统（0 刺激除味、高级前厅氛围）」，前台大屏实时联动显示全舱体征与环境指标。",
+      script: "“姐，您一进门闻到的是咱们宠物安全级植物舒缓香氛，完全没有宠物异味——整店配了医院级五恒中央空调加医用级微雾恒湿，50% 黄金湿度不干毛不呛鼻，每间舱独立新风隔离猫鼻支/猫瘟/犬窝咳，加上舱顶无感 AI 看护，您出差手机上每天能看简报。”",
+      money: "零异味舒缓香氛 + 医用微雾恒湿 + 五恒独立新风 + AI 无感看护：顾客进门 3 秒主动升舱 +¥40~60/天，门店稳拿高比例流水留存。"
     },
     {
       step: "STEP 02 / 05",
@@ -2455,7 +2835,18 @@
       wxSummaryClass: 'wx-summary-box',
       wxSummary: '今日体征与采食节律均处于理想区间，静息呼吸 22 次/分，体表热像无局部升温迹象，请您安心出差。',
       wxBtnClass: 'wx-cta-btn',
-      wxBtnText: '一键预约合作医院复查 / 临床基因建档'
+      wxBtnText: '一键预约合作医院复查 / 临床基因建档',
+      hvacAlert: false,
+      hvacBadge: '大屏实时环境联控 · 医院级五恒空调 × 医用微雾加湿 × 宠物安全香氛',
+      pillTemp: '24.0°C',
+      pillHum: '50% RH · 微雾加湿中',
+      pillOxy: '独立新风',
+      pillClean: 'HEPA 99.97%',
+      pillQuiet: '26dB',
+      pillOdor: '源头分解 · 氨味净化优',
+      pillAroma: '宠物安全 · 舒缓模式',
+      hvacText: '微负压源头除氨除味（绝非香水遮盖）· 医用级微雾恒湿呵护呼吸道与毛发 · 0 刺激植物舒缓香氛缓解应激',
+      wxHvacText: '舱内五恒与舒缓环境：恒温 24.0°C · 医用微雾恒湿 50% RH · 独立新风 HEPA 99.97% · 恒静 26dB · 宠物安全香氛舒缓中'
     },
     alert: {
       pillClass: 'status-pill alert',
@@ -2480,7 +2871,18 @@
       wxSummaryClass: 'wx-summary-box alert',
       wxSummary: '【夜间趋势提醒】糯米静息呼吸升至 38 次/分，眼内眦温度 39.6°C 偏高，门店值班人员已介入安抚，建议立即通过绿色通道复查。',
       wxBtnClass: 'wx-cta-btn alert',
-      wxBtnText: '一键预约合作医院急查绿色通道'
+      wxBtnText: '一键预约合作医院急查绿色通道',
+      hvacAlert: true,
+      hvacBadge: '异常自动联控 · 五恒空调稳温 × 微雾护喉加湿 × 情绪安抚香氛',
+      pillTemp: '24.5°C 柔和稳温',
+      pillHum: '52% RH · 护喉微雾',
+      pillOxy: '独立新风增强',
+      pillClean: 'HEPA 99.97%',
+      pillQuiet: '24dB 静音',
+      pillOdor: '强效除味 · 氨味净化优',
+      pillAroma: '情绪安抚 · 舒缓应激',
+      hvacText: '已自动联动五恒中央空调维持 24.5°C 柔和送风，医用微雾加湿维持 52% RH 呵护呼吸道，并开启宠物安全情绪安抚香氛减少应激',
+      wxHvacText: '五恒与香氛已联动：自动稳温 24.5°C 柔和送风（24dB）· 医用微雾加湿 52% RH · 开启宠物安全情绪安抚香氛'
     },
     gene: {
       pillClass: 'status-pill gene',
@@ -2505,11 +2907,23 @@
       wxSummaryClass: 'wx-summary-box gene',
       wxSummary: '根据糯米布偶猫临床基因档案，系统重点监测心肌与泌尿相关行为趋势。近期饮水及后肢温差有轻微波动，建议安排一次针对性早筛体检。',
       wxBtnClass: 'wx-cta-btn gene',
-      wxBtnText: '一键预约合作医院复查 / 临床基因建档'
+      wxBtnText: '一键预约合作医院复查 / 临床基因建档',
+      hvacAlert: false,
+      hvacBadge: '大屏实时环境联控 · 医院级五恒空调 × 医用微雾加湿 × 宠物安全香氛',
+      pillTemp: '24.0°C',
+      pillHum: '50% RH · 微雾加湿中',
+      pillOxy: '独立新风',
+      pillClean: 'HEPA 99.97%',
+      pillQuiet: '26dB',
+      pillOdor: '源头分解 · 氨味净化优',
+      pillAroma: '宠物安全 · 舒缓模式',
+      hvacText: '微负压源头除氨除味（绝非香水遮盖）· 医用级微雾恒湿呵护呼吸道与毛发 · 0 刺激植物舒缓香氛缓解应激',
+      wxHvacText: '舱内五恒与舒缓环境：恒温 24.0°C · 医用微雾恒湿 50% RH · 独立新风 HEPA 99.97% · 恒静 26dB · 宠物安全香氛舒缓中'
     }
   };
 
   let activeMode = 'normal';
+  let aromaCalmMode = true;
   const viewport = document.getElementById('liveViewport');
   const specBtns = document.querySelectorAll('.spec-btn');
   const modeTabs = document.querySelectorAll('.mode-tab');
@@ -2596,6 +3010,24 @@
     wxSum.className = c.wxSummaryClass;
     wxSum.textContent = c.wxSummary;
 
+    const hvacStrip = document.getElementById('hvacStrip');
+    hvacStrip.classList.toggle('alert', c.hvacAlert);
+    document.getElementById('hvacBadgeText').textContent = c.hvacBadge;
+    document.getElementById('pillTemp').textContent = c.pillTemp;
+    document.getElementById('pillHum').textContent = c.pillHum;
+    document.getElementById('pillOxy').textContent = c.pillOxy;
+    document.getElementById('pillClean').textContent = c.pillClean;
+    document.getElementById('pillQuiet').textContent = c.pillQuiet;
+    document.getElementById('pillOdor').textContent = c.pillOdor;
+    document.getElementById('pillAroma').textContent = aromaCalmMode ? c.pillAroma : '纯新风净味（暂停）';
+    document.getElementById('hvacText').textContent = c.hvacText;
+
+    const wxHvac = document.getElementById('wxHvacBar');
+    wxHvac.classList.toggle('alert', c.hvacAlert);
+    wxHvac.textContent = aromaCalmMode
+      ? c.wxHvacText
+      : c.wxHvacText.replace(/· [^·]*香氛[^·]*/, '· 纯新风净味模式');
+
     const wxBtn = document.getElementById('wxCtaBtn');
     wxBtn.className = c.wxBtnClass;
     wxBtn.textContent = c.wxBtnText;
@@ -2603,6 +3035,13 @@
   }
 
   modeTabs.forEach(t => t.addEventListener('click', () => setMode(t.dataset.mode)));
+
+  const aromaToggleBtn = document.getElementById('aromaToggleBtn');
+  aromaToggleBtn.addEventListener('click', () => {
+    aromaCalmMode = !aromaCalmMode;
+    aromaToggleBtn.textContent = aromaCalmMode ? '香氛：舒缓模式（点击切换）' : '香氛：纯新风净味（点击开启）';
+    setMode(activeMode);
+  });
 
   document.getElementById('wxCtaBtn').addEventListener('click', () => {
     document.getElementById('wxConfirm').classList.add('show');
