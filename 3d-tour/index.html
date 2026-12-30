@@ -966,9 +966,97 @@ const flutedGlassMat = new THREE.MeshPhysicalMaterial({
   side: THREE.DoubleSide,
 });
 
+// =========================================================================
+// Crisp Procedural 512x512 Textures for 600x600mm Medical Perforated Diffusers & Return Grilles
+// =========================================================================
+function makePerfDiffuserMat() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#E4DFD6';
+  ctx.fillRect(0, 0, 512, 512);
+  ctx.strokeStyle = '#5B6470';
+  ctx.lineWidth = 16;
+  ctx.strokeRect(8, 8, 496, 496);
+  ctx.strokeStyle = '#9AA3AE';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(28, 28, 456, 456);
+  ctx.fillStyle = '#D9D4CA';
+  ctx.fillRect(42, 42, 428, 428);
+  // Crisp micro-perforated laminar hole grid
+  ctx.fillStyle = '#333A44';
+  for (let y = 58; y <= 454; y += 16) {
+    for (let x = 58; x <= 454; x += 16) {
+      ctx.beginPath();
+      ctx.arc(x, y, 4.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return new THREE.MeshStandardMaterial({
+    map: tex, roughness: 0.42, metalness: 0.25,
+    polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+  });
+}
+
+function makeReturnGrilleMat() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#252B33';
+  ctx.fillRect(0, 0, 512, 512);
+  for (let y = 26; y < 486; y += 18) {
+    ctx.fillStyle = '#C7CCD2';
+    ctx.fillRect(24, y, 464, 7);
+    ctx.fillStyle = '#6B7480';
+    ctx.fillRect(24, y + 7, 464, 3);
+  }
+  ctx.strokeStyle = 'rgba(18,22,28,0.6)';
+  ctx.lineWidth = 2;
+  for (let x = 36; x < 486; x += 28) {
+    ctx.beginPath(); ctx.moveTo(x, 24); ctx.lineTo(x, 488); ctx.stroke();
+  }
+  ctx.strokeStyle = '#6E7782';
+  ctx.lineWidth = 22;
+  ctx.strokeRect(11, 11, 490, 490);
+  ctx.fillStyle = '#2E3640';
+  ctx.fillRect(150, 6, 44, 15);
+  ctx.fillRect(318, 6, 44, 15);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return new THREE.MeshStandardMaterial({
+    map: tex, roughness: 0.45, metalness: 0.35,
+    polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+  });
+}
+
+const perfDiffuserMat = makePerfDiffuserMat();
+const returnGrilleMat = makeReturnGrilleMat();
+const diffuserFrameMat = new THREE.MeshStandardMaterial({ color: 0x828C98, roughness: 0.35, metalness: 0.50 });
+const diffuserLatchMat = new THREE.MeshStandardMaterial({ color: 0x2F3742, roughness: 0.30, metalness: 0.62 });
+
 function upgradeMaterialForRenderedWebGL(mesh, mat) {
   const mn = (mat.name || '').toLowerCase();
   const on = (mesh.name || '').toLowerCase();
+
+  // Crisp visible 600x600mm medical perforated laminar diffusers & quick-release return grilles
+  if (on.includes('perfplate')) {
+    mesh.position.y -= 0.005;
+    return perfDiffuserMat;
+  }
+  if (on.includes('filtermesh')) {
+    mesh.position.y -= 0.005;
+    return returnGrilleMat;
+  }
+  if ((on.includes('meddiffuser') || on.includes('returngrille') || on.includes('ceilexhaust100') || on.includes('hepalaminar')) && on.includes('frame')) {
+    return diffuserFrameMat;
+  }
+  if ((on.includes('meddiffuser') || on.includes('returngrille') || on.includes('ceilexhaust100')) && on.includes('latch')) {
+    return diffuserLatchMat;
+  }
   const isExcludedSolid = mn.includes('ceramic') || mn.includes('spacer') || mn.includes('plinth') || mn.includes('ui_mep_door') || mn.includes('pearl_acrylic') || mn.includes('amber');
 
   if (!isExcludedSolid) {
@@ -1023,6 +1111,147 @@ function upgradeMaterialForRenderedWebGL(mesh, mat) {
   return mat;
 }
 
+// =========================================================================
+// Architectural-Grade Visible AC Linear Slot Diffusers & 600x600 Medical Laminar Diffusers
+// (Matches exact V2.3 HVAC spec: Lobby linear slots, SPA x4, Dog x4, Cat x3, Iso x2, Pantry x1)
+// =========================================================================
+function buildArchitecturalHVACVents(parentGroup) {
+  const ventRoot = new THREE.Group();
+  ventRoot.name = 'ARCH_HVAC_CEILING_VENTS';
+
+  // Crisp procedural CanvasTexture for 600x600mm medical perforated laminar plate
+  const perfCanvas = document.createElement('canvas');
+  perfCanvas.width = 256; perfCanvas.height = 256;
+  const pctx = perfCanvas.getContext('2d');
+  pctx.fillStyle = '#E6E9EC';
+  pctx.fillRect(0, 0, 256, 256);
+  // Subtle recessed border frame
+  pctx.strokeStyle = '#AEB6BF';
+  pctx.lineWidth = 8;
+  pctx.strokeRect(6, 6, 244, 244);
+  // Crisp dark-charcoal micro-perforation dot matrix
+  pctx.fillStyle = '#2B323A';
+  for (let y = 22; y <= 234; y += 10) {
+    for (let x = 22; x <= 234; x += 10) {
+      pctx.beginPath();
+      pctx.arc(x, y, 2.3, 0, Math.PI * 2);
+      pctx.fill();
+    }
+  }
+  const perfTex = new THREE.CanvasTexture(perfCanvas);
+  perfTex.colorSpace = THREE.SRGBColorSpace;
+  perfTex.anisotropy = 8;
+
+  // Return hair-filter grille louver texture
+  const retCanvas = document.createElement('canvas');
+  retCanvas.width = 256; retCanvas.height = 256;
+  const rctx = retCanvas.getContext('2d');
+  rctx.fillStyle = '#1E2329';
+  rctx.fillRect(0, 0, 256, 256);
+  rctx.fillStyle = '#CFD5DC';
+  for (let y = 14; y < 246; y += 14) {
+    rctx.fillRect(10, y, 236, 5);
+  }
+  const retTex = new THREE.CanvasTexture(retCanvas);
+  retTex.colorSpace = THREE.SRGBColorSpace;
+
+  const matDarkFrame = new THREE.MeshStandardMaterial({ color: 0x1D2024, roughness: 0.38, metalness: 0.45 });
+  const matSlotVoid  = new THREE.MeshStandardMaterial({ color: 0x0B0D10, roughness: 0.90, metalness: 0.05 });
+  const matSlotBlade = new THREE.MeshStandardMaterial({ color: 0x3A4048, roughness: 0.35, metalness: 0.65 });
+  const matAlumFrame = new THREE.MeshStandardMaterial({ color: 0xC8CED4, roughness: 0.30, metalness: 0.72, envMapIntensity: 1.5 });
+  const matPerfPlate = new THREE.MeshStandardMaterial({ map: perfTex, roughness: 0.42, metalness: 0.25 });
+  const matRetPlate  = new THREE.MeshStandardMaterial({ map: retTex, roughness: 0.45, metalness: 0.35 });
+  const matLatch     = new THREE.MeshStandardMaterial({ color: 0x525B66, roughness: 0.35, metalness: 0.75 });
+
+  // Helper: Ji Hotel 5.0 sleek matte-black dual/triple-slot linear AC diffuser (Blender coords)
+  function addLinearSlot(bx, by, lenX, lenY, slots = 2, zFace = 2.942) {
+    const g = new THREE.Group();
+    const outer = new THREE.Mesh(new THREE.BoxGeometry(lenX, 0.012, lenY), matDarkFrame);
+    outer.position.copy(b2t(bx, by, zFace + 0.004));
+    g.add(outer);
+
+    const isLongX = lenX >= lenY;
+    const innerX = isLongX ? lenX - 0.036 : lenX - 0.024;
+    const innerY = isLongX ? lenY - 0.024 : lenY - 0.036;
+    const cavity = new THREE.Mesh(new THREE.BoxGeometry(innerX, 0.006, innerY), matSlotVoid);
+    cavity.position.copy(b2t(bx, by, zFace - 0.001));
+    g.add(cavity);
+
+    // Sleek metallic airflow deflector vanes inside the dark slot
+    for (let i = 1; i <= slots; i++) {
+      const frac = i / (slots + 1) - 0.5;
+      const vx = isLongX ? innerX - 0.01 : 0.008;
+      const vy = isLongX ? 0.008 : innerY - 0.01;
+      const vane = new THREE.Mesh(new THREE.BoxGeometry(vx, 0.008, vy), matSlotBlade);
+      const ox = isLongX ? 0 : frac * innerX;
+      const oy = isLongX ? frac * innerY : 0;
+      vane.position.copy(b2t(bx + ox, by + oy, zFace - 0.002));
+      g.add(vane);
+    }
+    ventRoot.add(g);
+  }
+
+  // Helper: 600x600mm Medical Perforated Laminar Diffuser / Return Grille (Blender coords)
+  function addSquareDiffuser(bx, by, size = 0.60, isReturn = false, zFace = 2.941) {
+    const g = new THREE.Group();
+    const bezel = new THREE.Mesh(new THREE.BoxGeometry(size, 0.012, size), matAlumFrame);
+    bezel.position.copy(b2t(bx, by, zFace + 0.004));
+    g.add(bezel);
+
+    const plate = new THREE.Mesh(
+      new THREE.BoxGeometry(size - 0.048, 0.006, size - 0.048),
+      isReturn ? matRetPlate : matPerfPlate
+    );
+    plate.position.copy(b2t(bx, by, zFace - 0.001));
+    g.add(plate);
+
+    // 4 corner quick-release latches
+    const d = size * 0.5 - 0.032;
+    for (const [dx, dy] of [[-d, -d], [d, -d], [-d, d], [d, d]]) {
+      const latch = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.008, 0.018), matLatch);
+      latch.position.copy(b2t(bx + dx, by + dy, zFace - 0.002));
+      g.add(latch);
+    }
+    ventRoot.add(g);
+  }
+
+  // 1. Cafe Social Lobby (60.5m2, 1100 m3/h supply / 400 m3/h return) — Ji Hotel 5.0 sleek black linear slots
+  addLinearSlot(4.45, 1.35, 1.90, 0.13, 2); // Entrance inner air-curtain / thermal barrier slot
+  addLinearSlot(2.35, 4.70, 2.20, 0.14, 2); // Cafe bar & lounge zone linear supply slot
+  addLinearSlot(6.55, 3.60, 0.14, 2.20, 2); // Retail & AI Health Wall linear supply slot (along Y)
+  addLinearSlot(5.85, 6.10, 1.70, 0.16, 3); // Rear lobby linear return grille
+
+  // 2. Panoramic Grooming SPA (18.48m2, 1100 m3/h) — 4x 600x600mm medical laminar diffusers + crisp anti-fog slot
+  addLinearSlot(2.10, 7.15, 3.60, 0.10, 2, 2.939); // Crisp dark anti-fog air-curtain along panoramic glass
+  addSquareDiffuser(1.45, 8.20, 0.60, false, 2.940);
+  addSquareDiffuser(2.85, 8.20, 0.60, false, 2.940);
+  addSquareDiffuser(1.45, 9.75, 0.60, false, 2.940);
+  addSquareDiffuser(2.85, 9.75, 0.60, false, 2.940);
+
+  // 3. 14-Suite Dog Boarding (25.62m2, 1100 m3/h) — 4x 600x600mm laminar supply + 1 return hair-filter grille
+  addSquareDiffuser(2.15, 12.60, 0.60, false);
+  addSquareDiffuser(2.15, 13.85, 0.60, false);
+  addSquareDiffuser(2.15, 15.10, 0.60, false);
+  addSquareDiffuser(2.15, 16.35, 0.60, false);
+  addSquareDiffuser(3.15, 15.70, 0.50, true);
+
+  // 4. 8-Suite Quiet Cat Room (14.60m2, 700 m3/h) — 3x 600x600mm laminar supply + 1 return hair-filter grille
+  addSquareDiffuser(6.65, 12.80, 0.60, false);
+  addSquareDiffuser(6.65, 14.40, 0.60, false);
+  addSquareDiffuser(6.65, 16.00, 0.60, false);
+  addSquareDiffuser(6.65, 16.95, 0.45, true);
+
+  // 5. Clean Pantry (7.90m2) — 1x supply + 1x exhaust grille
+  addSquareDiffuser(6.75, 9.30, 0.55, false);
+  addSquareDiffuser(6.75, 10.55, 0.45, true);
+
+  // 6. Isolation Rooms #1 & #2 — 2x 600x600mm HEPA laminar supply diffusers
+  addSquareDiffuser(0.88, 19.32, 0.60, false);
+  addSquareDiffuser(3.00, 19.32, 0.60, false);
+
+  parentGroup.add(ventRoot);
+}
+
 gltfLoader.load(
   'assets/petstory_unit4_v23.glb',
   (gltf) => {
@@ -1052,6 +1281,7 @@ gltfLoader.load(
       }
     });
     scene.add(root);
+    buildArchitecturalHVACVents(groupCeiling || root);
     modelReady = true;
     loaderBar.style.width = '100%';
     loaderPct.textContent = '加载完成 100%';
