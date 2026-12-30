@@ -255,17 +255,25 @@
   .hotspot-pin {
     position: absolute; transform: translate(-50%, -50%);
     pointer-events: auto; cursor: pointer;
-    display: flex; align-items: center; gap: 6px;
-    padding: 5px 10px 5px 6px; border-radius: var(--radius-pill);
-    background: rgba(250, 247, 242, 0.92); backdrop-filter: blur(8px);
-    border: 1.5px solid var(--oak); color: var(--ink);
+    display: flex; align-items: center; gap: 0;
+    padding: 3px; border-radius: var(--radius-pill);
+    background: rgba(250, 247, 242, 0.90); backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(166, 124, 82, 0.85); color: var(--ink);
     font-size: 11.5px; font-weight: 600; white-space: nowrap;
-    box-shadow: 0 6px 18px rgba(28, 22, 16, 0.18);
-    transition: transform 0.2s ease, opacity 0.2s ease;
+    box-shadow: 0 4px 14px rgba(28, 22, 16, 0.22), 0 0 0 4px rgba(250, 247, 242, 0.28);
+    transition: transform 0.22s cubic-bezier(0.22,1,0.36,1), padding 0.22s ease, gap 0.22s ease, background 0.2s ease;
   }
-  .hotspot-pin:hover { transform: translate(-50%, -54%) scale(1.05); background: #FFF; z-index: 15; }
+  .hotspot-pin .hotspot-lbl {
+    max-width: 0; opacity: 0; overflow: hidden;
+    transition: max-width 0.26s cubic-bezier(0.22,1,0.36,1), opacity 0.2s ease;
+  }
+  .hotspot-pin:hover {
+    transform: translate(-50%, -54%) scale(1.04);
+    background: #FFFFFF; padding: 4px 11px 4px 4px; gap: 6px; z-index: 16;
+  }
+  .hotspot-pin:hover .hotspot-lbl { max-width: 190px; opacity: 1; }
   .hotspot-num {
-    width: 20px; height: 20px; border-radius: 50%;
+    width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
     background: var(--oak-deep); color: #FFF; font-size: 10.5px; font-weight: 700;
     display: inline-flex; align-items: center; justify-content: center;
   }
@@ -508,7 +516,7 @@
 </div>
 
 <!-- Controls Hint -->
-<div id="controls-hint">WASD / 方向键漫游（Shift 加速） · 鼠标拖拽环顾 · 按 N 切换昼夜模拟 · 按 X 透视管综 · 按 I 开启 AI 智慧门店</div>
+<div id="controls-hint">点击地面光环走过去 · 滚轮/双指前后漫游 · 拖拽环顾 · WASD · 按 N 昼夜 / X 透视管综 / I AI门店</div>
 
 <!-- Mobile Virtual Joystick -->
 <div id="joy-zone"><div id="joy-knob"></div></div>
@@ -1188,11 +1196,44 @@ const overlayLayer = document.getElementById('overlay-layer');
 const hotspotEls = HOTSPOTS.map((hs) => {
   const el = document.createElement('div');
   el.className = 'hotspot-pin';
-  el.innerHTML = `<span class="hotspot-num">${hs.num}</span><span>${hs.label}</span>`;
+  el.innerHTML = `<span class="hotspot-num">${hs.num}</span><span class="hotspot-lbl">${hs.label}</span>`;
   el.addEventListener('click', (e) => { e.stopPropagation(); openHotspot(hs); });
   overlayLayer.appendChild(el);
   return { hs, el, pos3: b2t(...hs.pos) };
 });
+
+// =========================================================================
+// Matterport-Style Floor Click Reticle Ring & Ripple
+// =========================================================================
+const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.015);
+const raycaster = new THREE.Raycaster();
+const pointerNDC = new THREE.Vector2();
+const floorHitPt = new THREE.Vector3();
+
+const reticleGroup = new THREE.Group();
+const reticleOuter = new THREE.Mesh(
+  new THREE.RingGeometry(0.18, 0.23, 36),
+  new THREE.MeshBasicMaterial({ color: 0xFAF7F2, transparent: true, opacity: 0.88, side: THREE.DoubleSide, depthWrite: false })
+);
+reticleOuter.rotation.x = -Math.PI / 2;
+const reticleInner = new THREE.Mesh(
+  new THREE.RingGeometry(0.05, 0.14, 36),
+  new THREE.MeshBasicMaterial({ color: 0x0D9488, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false })
+);
+reticleInner.rotation.x = -Math.PI / 2;
+reticleGroup.add(reticleOuter, reticleInner);
+reticleGroup.visible = false;
+scene.add(reticleGroup);
+
+// Click ripple ring
+const clickRipple = new THREE.Mesh(
+  new THREE.RingGeometry(0.12, 0.19, 36),
+  new THREE.MeshBasicMaterial({ color: 0x2DD4BF, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })
+);
+clickRipple.rotation.x = -Math.PI / 2;
+clickRipple.visible = false;
+scene.add(clickRipple);
+let rippleAge = 99;
 
 const aiHudEls = AI_HUD_TAGS.map((tag) => {
   const el = document.createElement('div');
@@ -1207,13 +1248,60 @@ const aiHudEls = AI_HUD_TAGS.map((tag) => {
 // =========================================================================
 // Camera State, Movement, Mouse-Look, Pointer-Lock, Tween & Auto-Cruise
 // =========================================================================
-let yaw = 0;   // radians around Y
-let pitch = 0; // radians up/down
+let yaw = 0, targetYaw = 0;     // silky damped yaw
+let pitch = 0, targetPitch = 0; // silky damped pitch
 let isOverview = false;
 let overviewTarget = b2t(4.4, 10.6, 1.2);
-let overviewRadius = 18.5;
-let overviewTheta = -0.68;
-let overviewPhi = 0.88;
+let overviewRadius = 18.5, targetOverviewRadius = 18.5;
+let overviewTheta = -0.68, targetOverviewTheta = -0.68;
+let overviewPhi = 0.88, targetOverviewPhi = 0.88;
+let scrollGlideVel = 0;         // smooth trackpad / mouse-wheel forward-back velocity
+let walkGlide = null;           // click-on-floor smooth walk glide { t, dur, startPos, endPos }
+let bobPhase = 0;               // realistic walking head-bob phase
+let bobAmp = 0;                 // smoothly damped head-bob amplitude (±14mm max)
+
+// =========================================================================
+// Game-Engine Capsule Wall-Sliding Colliders (Blender X/Y bounds; doorways open!)
+// =========================================================================
+const PLAYER_RADIUS = 0.26;
+const SOLID_BOXES = [
+  // Exterior side & rear shell walls (keeps player inside store once past Y > 0.1)
+  { x0: -0.35, x1: 0.08,  y0: 0.0,  y1: 21.4 }, // Left shell wall
+  { x0: 8.76,  x1: 9.25,  y0: 0.0,  y1: 21.4 }, // Right shell wall
+  { x0: -0.35, x1: 9.25,  y0: 21.18,y1: 21.6 }, // Rear shell wall
+  // Storefront left & right live-pet showcase wings (leaves entrance X[3.38..5.54] wide open!)
+  { x0: -0.25, x1: 3.36,  y0: -0.15,y1: 0.92 },
+  { x0: 5.56,  x1: 9.10,  y0: -0.15,y1: 0.92 },
+  // Curved cafe bar counter island
+  { x0: 1.55,  x1: 4.10,  y0: 4.55, y1: 6.25 },
+  // 65" AI Health Center feature wall & retail oak wall
+  { x0: 5.95,  x1: 8.80,  y0: 5.90, y1: 7.05 },
+  { x0: 8.20,  x1: 8.80,  y0: 1.00, y1: 5.95 },
+  // Vestibule side glass walls (leaves X[3.42..5.50] airlock lane clear)
+  { x0: 3.28,  x1: 3.42,  y0: 0.04, y1: 1.52 },
+  { x0: 5.50,  x1: 5.64,  y0: 0.04, y1: 1.52 },
+];
+
+function isBlockedAt(bx, by) {
+  for (const b of SOLID_BOXES) {
+    if (bx + PLAYER_RADIUS > b.x0 && bx - PLAYER_RADIUS < b.x1 &&
+        by + PLAYER_RADIUS > b.y0 && by - PLAYER_RADIUS < b.y1) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Quake/Unity-style independent X/Z axis wall-sliding resolver
+function moveWithWallSlide(pos, dxThree, dzThree) {
+  const curB = t2b(pos);
+  // Try X axis
+  const nx = THREE.MathUtils.clamp(pos.x + dxThree, -3.5, 12.0);
+  if (!isBlockedAt(nx, curB.y)) pos.x = nx;
+  // Try Z axis (= -Blender Y)
+  const nz = THREE.MathUtils.clamp(pos.z + dzThree, -21.0, 9.5);
+  if (!isBlockedAt(pos.x, -nz)) pos.z = nz;
+}
 
 let xrayMode = false;
 let aiMode = false;
@@ -1316,8 +1404,10 @@ const cruiseCurve = new THREE.CatmullRomCurve3(CRUISE_POINTS, true, 'catmullrom'
 function setCameraLookAt(posVec, lookVec) {
   camera.position.copy(posVec);
   const dir = lookVec.clone().sub(posVec).normalize();
-  pitch = Math.asin(THREE.MathUtils.clamp(dir.y, -0.95, 0.95));
+  pitch = THREE.MathUtils.clamp(Math.asin(THREE.MathUtils.clamp(dir.y, -0.95, 0.95)), -1.25, 1.25);
   yaw = Math.atan2(-dir.x, -dir.z);
+  targetYaw = yaw;
+  targetPitch = pitch;
   applyEuler();
 }
 
@@ -1339,6 +1429,8 @@ function teleportTo(roomKey, instant = false) {
   const r = ROOMS[roomKey];
   if (!r) return;
   stopCruise();
+  walkGlide = null;
+  scrollGlideVel = 0;
   isOverview = !!r.overview;
   applyVisibilityState();
 
@@ -1350,9 +1442,9 @@ function teleportTo(roomKey, instant = false) {
   if (isOverview) {
     overviewTarget.copy(targetLook);
     const offset = targetPos.clone().sub(overviewTarget);
-    overviewRadius = offset.length();
-    overviewPhi = Math.acos(THREE.MathUtils.clamp(offset.y / overviewRadius, 0.15, 0.98));
-    overviewTheta = Math.atan2(offset.x, offset.z);
+    overviewRadius = targetOverviewRadius = offset.length();
+    overviewPhi = targetOverviewPhi = Math.acos(THREE.MathUtils.clamp(offset.y / overviewRadius, 0.15, 0.98));
+    overviewTheta = targetOverviewTheta = Math.atan2(offset.x, offset.z);
   }
 
   if (instant) {
@@ -1365,7 +1457,7 @@ function teleportTo(roomKey, instant = false) {
   const startDir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
   const startLook = startPos.clone().add(startDir.multiplyScalar(4));
   tween = {
-    t: 0, dur: 0.95,
+    t: 0, dur: 0.92,
     startPos, endPos: targetPos,
     startLook, endLook: targetLook,
   };
@@ -1475,7 +1567,7 @@ window.addEventListener('keydown', (e) => {
   const code = e.code;
   keys[code] = true;
   if (['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(code)) {
-    stopCruise(); tween = null;
+    stopCruise(); tween = null; walkGlide = null;
   }
   if (code === 'KeyN') toggleDayNight();
   if (code === 'KeyX') toggleXray();
@@ -1486,43 +1578,97 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
-let dragging = false, lastX = 0, lastY = 0;
+function raycastFloor(clientX, clientY) {
+  if (!modelReady || isOverview) return null;
+  pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
+  pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointerNDC, camera);
+  const hit = raycaster.ray.intersectPlane(floorPlane, floorHitPt);
+  if (!hit) return null;
+  const dist = Math.hypot(hit.x - camera.position.x, hit.z - camera.position.z);
+  if (dist < 0.35 || dist > 18.0) return null;
+  const b = t2b(hit);
+  if (b.x < -3.2 || b.x > 11.8 || b.y < -8.5 || b.y > 20.8) return null;
+  return hit.clone();
+}
+
+let dragging = false, downX = 0, downY = 0, lastX = 0, lastY = 0, dragDist = 0;
 renderer.domElement.addEventListener('pointerdown', (e) => {
   if (e.button !== 0) return;
-  dragging = true; lastX = e.clientX; lastY = e.clientY;
+  dragging = true; downX = lastX = e.clientX; downY = lastY = e.clientY; dragDist = 0;
   stopCruise(); tween = null;
 });
-window.addEventListener('pointerup', () => { dragging = false; });
+window.addEventListener('pointerup', (e) => {
+  if (!dragging) return;
+  dragging = false;
+  // Single clean click on floor (not a drag) -> Matterport smooth glide walk to that point!
+  if (dragDist < 6 && !isOverview && document.pointerLockElement !== renderer.domElement && e.target === renderer.domElement) {
+    const hit = raycastFloor(e.clientX, e.clientY);
+    if (hit) {
+      const dest = new THREE.Vector3(hit.x, EYE_HEIGHT, hit.z);
+      const dist = camera.position.distanceTo(dest);
+      walkGlide = {
+        t: 0,
+        dur: THREE.MathUtils.clamp(dist / 2.9, 0.45, 1.85),
+        startPos: camera.position.clone(),
+        endPos: dest,
+      };
+      clickRipple.position.set(hit.x, 0.025, hit.z);
+      clickRipple.visible = true;
+      rippleAge = 0;
+    }
+  }
+});
 window.addEventListener('pointermove', (e) => {
+  // Update floor hover reticle ring when moving mouse freely
+  if (!dragging && !isOverview && document.pointerLockElement !== renderer.domElement && e.target === renderer.domElement) {
+    const hit = raycastFloor(e.clientX, e.clientY);
+    if (hit) {
+      reticleGroup.position.set(hit.x, 0.022, hit.z);
+      reticleGroup.visible = true;
+    } else {
+      reticleGroup.visible = false;
+    }
+  } else {
+    reticleGroup.visible = false;
+  }
+
   let dx = 0, dy = 0;
   if (document.pointerLockElement === renderer.domElement) {
     dx = e.movementX; dy = e.movementY;
     stopCruise(); tween = null;
   } else if (dragging) {
     dx = e.clientX - lastX; dy = e.clientY - lastY;
+    dragDist += Math.hypot(dx, dy);
     lastX = e.clientX; lastY = e.clientY;
   } else return;
 
   if (isOverview) {
-    overviewTheta -= dx * 0.0055;
-    overviewPhi = THREE.MathUtils.clamp(overviewPhi - dy * 0.0055, 0.22, 1.42);
+    targetOverviewTheta -= dx * 0.0055;
+    targetOverviewPhi = THREE.MathUtils.clamp(targetOverviewPhi - dy * 0.0055, 0.22, 1.42);
+  } else if (document.pointerLockElement === renderer.domElement) {
+    targetYaw -= dx * 0.0024;
+    targetPitch = THREE.MathUtils.clamp(targetPitch - dy * 0.0024, -1.20, 1.20);
   } else {
-    yaw -= dx * 0.0028;
-    pitch = THREE.MathUtils.clamp(pitch - dy * 0.0028, -1.25, 1.25);
-    applyEuler();
+    // Matterport / Street-View natural grab-the-world drag with silky inertia damping
+    targetYaw += dx * 0.0032;
+    targetPitch = THREE.MathUtils.clamp(targetPitch + dy * 0.0024, -1.15, 1.15);
   }
 });
 
 renderer.domElement.addEventListener('wheel', (e) => {
+  e.preventDefault();
   if (isOverview) {
-    overviewRadius = THREE.MathUtils.clamp(overviewRadius + e.deltaY * 0.012, 8.0, 32.0);
+    targetOverviewRadius = THREE.MathUtils.clamp(targetOverviewRadius + e.deltaY * 0.015, 8.0, 32.0);
   } else {
-    // Gentle forward/back nudge on wheel
-    stopCruise(); tween = null;
-    const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-    camera.position.addScaledVector(fwd, -e.deltaY * 0.003);
+    // Silky MacBook trackpad / mouse wheel forward-backward glide (plus gentle horizontal look on 2-finger side swipe)
+    stopCruise(); tween = null; walkGlide = null;
+    scrollGlideVel = THREE.MathUtils.clamp(scrollGlideVel - e.deltaY * 0.016, -6.0, 6.0);
+    if (Math.abs(e.deltaX) > 2) {
+      targetYaw -= e.deltaX * 0.0018;
+    }
   }
-}, { passive: true });
+}, { passive: false });
 
 // Mobile Touch Virtual Joystick
 const joyZone = document.getElementById('joy-zone');
@@ -1701,10 +1847,11 @@ function animate() {
   const dt = Math.min(clock.getDelta(), 0.05);
   elapsed += dt;
 
-  // 1. Camera Tween
+  // 1. Camera Tween (Room Dock / Minimap Glide)
   if (tween) {
     tween.t += dt / tween.dur;
-    const ease = 1 - Math.pow(1 - Math.min(tween.t, 1), 3);
+    const u = Math.min(tween.t, 1);
+    const ease = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
     const curPos = new THREE.Vector3().lerpVectors(tween.startPos, tween.endPos, ease);
     const curLook = new THREE.Vector3().lerpVectors(tween.startLook, tween.endLook, ease);
     setCameraLookAt(curPos, curLook);
@@ -1717,39 +1864,89 @@ function animate() {
     const look = cruiseCurve.getPointAt((cruiseT + 0.025) % 1);
     setCameraLookAt(pos, look);
   }
-  // 3. Overview Orbit Mode
+  // 3. Overview Orbit Mode (Silky Damped)
   else if (isOverview) {
+    const damp = 1 - Math.exp(-10 * dt);
+    overviewTheta += (targetOverviewTheta - overviewTheta) * damp;
+    overviewPhi += (targetOverviewPhi - overviewPhi) * damp;
+    overviewRadius += (targetOverviewRadius - overviewRadius) * damp;
     const x = overviewTarget.x + overviewRadius * Math.sin(overviewPhi) * Math.sin(overviewTheta);
     const y = overviewTarget.y + overviewRadius * Math.cos(overviewPhi);
     const z = overviewTarget.z + overviewRadius * Math.sin(overviewPhi) * Math.cos(overviewTheta);
     camera.position.set(x, y, z);
     camera.lookAt(overviewTarget);
   }
-  // 4. First-Person WASD / Arrow / Joystick Walking
+  // 4. First-Person Game Character Controller (Wall-Sliding + Head-Bob + Matterport Glide + Damped Look)
   else {
-    let moveF = 0, moveR = 0;
-    if (keys.KeyW || keys.ArrowUp) moveF += 1;
-    if (keys.KeyS || keys.ArrowDown) moveF -= 1;
-    if (keys.KeyD || keys.ArrowRight) moveR += 1;
-    if (keys.KeyA || keys.ArrowLeft) moveR -= 1;
-    moveF -= joyVec.y;
-    moveR += joyVec.x;
+    const lookDamp = 1 - Math.exp(-13 * dt);
+    yaw += (targetYaw - yaw) * lookDamp;
+    pitch += (targetPitch - pitch) * lookDamp;
+    applyEuler();
 
-    const speed = (keys.ShiftLeft || keys.ShiftRight) ? 5.6 : 2.9;
-    const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-    const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-    const targetVel = new THREE.Vector3();
-    targetVel.addScaledVector(fwd, moveF);
-    targetVel.addScaledVector(right, moveR);
-    if (targetVel.lengthSq() > 1) targetVel.normalize();
-    targetVel.multiplyScalar(speed);
+    let horizSpeed = 0;
+    if (walkGlide) {
+      walkGlide.t += dt / walkGlide.dur;
+      const u = Math.min(walkGlide.t, 1);
+      const ease = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      const nextPt = new THREE.Vector3().lerpVectors(walkGlide.startPos, walkGlide.endPos, ease);
+      const dx = nextPt.x - camera.position.x;
+      const dz = nextPt.z - camera.position.z;
+      moveWithWallSlide(camera.position, dx, dz);
+      horizSpeed = Math.hypot(dx, dz) / Math.max(dt, 0.001);
+      if (walkGlide.t >= 1) walkGlide = null;
+    } else {
+      let moveF = 0, moveR = 0;
+      if (keys.KeyW || keys.ArrowUp) moveF += 1;
+      if (keys.KeyS || keys.ArrowDown) moveF -= 1;
+      if (keys.KeyD || keys.ArrowRight) moveR += 1;
+      if (keys.KeyA || keys.ArrowLeft) moveR -= 1;
+      moveF -= joyVec.y;
+      moveR += joyVec.x;
 
-    velocity.lerp(targetVel, Math.min(1, dt * 10));
-    camera.position.addScaledVector(velocity, dt);
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, EYE_HEIGHT, Math.min(1, dt * 8));
-    // Clamp gently inside store + streetfront promenade
-    camera.position.x = THREE.MathUtils.clamp(camera.position.x, -3.5, 12.0);
-    camera.position.z = THREE.MathUtils.clamp(camera.position.z, -21.0, 9.5);
+      const isSprinting = !!(keys.ShiftLeft || keys.ShiftRight);
+      const speed = isSprinting ? 5.2 : 2.85;
+      const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+      const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+      const targetVel = new THREE.Vector3();
+      targetVel.addScaledVector(fwd, moveF);
+      targetVel.addScaledVector(right, moveR);
+      if (targetVel.lengthSq() > 1) targetVel.normalize();
+      targetVel.multiplyScalar(speed);
+      // Add smooth MacBook trackpad / wheel forward-backward glide
+      targetVel.addScaledVector(fwd, scrollGlideVel);
+      scrollGlideVel *= Math.exp(-7.5 * dt);
+      if (Math.abs(scrollGlideVel) < 0.01) scrollGlideVel = 0;
+
+      // Distinct acceleration (snappy) vs friction (silky settle)
+      const accelRate = targetVel.lengthSq() > 0.04 ? 14.0 : 9.0;
+      velocity.lerp(targetVel, 1 - Math.exp(-accelRate * dt));
+      moveWithWallSlide(camera.position, velocity.x * dt, velocity.z * dt);
+      horizSpeed = Math.hypot(velocity.x, velocity.z);
+
+      // Subtle sprint FOV breathing (58° -> 60.5°)
+      const wantFov = (isSprinting && horizSpeed > 2.0) ? 60.5 : 58.0;
+      if (Math.abs(camera.fov - wantFov) > 0.02) {
+        camera.fov += (wantFov - camera.fov) * (1 - Math.exp(-7 * dt));
+        camera.updateProjectionMatrix();
+      }
+    }
+
+    // Realistic subtle walking head-bob (±14mm synced to speed, zero motion sickness)
+    const targetBob = horizSpeed > 0.25 ? Math.min(0.014, horizSpeed * 0.0048) : 0.0;
+    bobAmp += (targetBob - bobAmp) * (1 - Math.exp(-10 * dt));
+    if (horizSpeed > 0.15) bobPhase += dt * Math.min(11.5, horizSpeed * 3.1);
+    const bobOffset = Math.sin(bobPhase) * bobAmp;
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, EYE_HEIGHT + bobOffset, 1 - Math.exp(-14 * dt));
+  }
+
+  // Animate floor click ripple ring
+  if (rippleAge < 0.65) {
+    rippleAge += dt;
+    const p = rippleAge / 0.65;
+    const sc = 1 + p * 2.4;
+    clickRipple.scale.set(sc, sc, 1);
+    clickRipple.material.opacity = (1 - p) * 0.78;
+    if (rippleAge >= 0.65) clickRipple.visible = false;
   }
 
   // Animate 3D CFD Airflow Particles when X-Ray is ON
