@@ -145,6 +145,21 @@
   .sim-text { font-size: 12px; font-weight: 600; line-height: 1.4; color: var(--ink); }
   #sim-ticker.night .sim-text { color: #F8FAFC; }
 
+  /* Double-Door Anti-Escape Interlock Live HUD */
+  #interlock-hud {
+    position: fixed; top: 66px; left: 50%; transform: translateX(-50%); z-index: 21;
+    display: none; align-items: center; gap: 9px;
+    padding: 9px 16px; border-radius: var(--radius-pill);
+    background: rgba(24, 24, 27, 0.86); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid rgba(251, 191, 36, 0.55); color: #FEF3C7;
+    font-size: 12.5px; font-weight: 600; white-space: nowrap;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+  }
+  #interlock-hud.show { display: flex; }
+  #interlock-hud.unlocked {
+    border-color: rgba(52, 211, 153, 0.65); color: #D1FAE5; background: rgba(6, 78, 59, 0.88);
+  }
+
   /* X-Ray Legend Pill */
   #xray-legend {
     position: fixed; top: 64px; left: 16px; z-index: 18;
@@ -411,6 +426,9 @@
   </div>
 </div>
 
+<!-- Double-Door Anti-Escape Interlock Live HUD -->
+<div id="interlock-hud">🔒 防逃逸双门互锁：外门感应开启 · 内门自动锁定防宠冲出</div>
+
 <!-- X-Ray Legend -->
 <div id="xray-legend">
   <strong style="color:#38BDF8;">透视管综 &amp; OpenFOAM CFD 实时气流</strong>
@@ -513,7 +531,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // =========================================================================
 // Coordinate helper: Blender Z-up (x, y, z) -> glTF/Three.js Y-up (x, z, -y)
@@ -534,23 +551,83 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'hi
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
+renderer.toneMappingExposure = 1.02;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 wrap.appendChild(renderer.domElement);
 
-// Balanced IBL environment via RoomEnvironment (keeps rich shadow depth & metallic sheen)
-const pmrem = new THREE.PMREMGenerator(renderer);
-const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environment = envTex;
-scene.environmentIntensity = 0.48;
+// High-contrast procedural Architectural Studio PMREM (gives crisp linear reflections on glass & brushed metals)
+function createArchStudioEnv() {
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x23201c);
 
-// Rendered architectural lighting with real PCFSoft shadows & warm-cool contrast
-const hemi = new THREE.HemisphereLight(0xFFF6E8, 0xB8A38C, 0.56);
+  // Warm-dark studio enclosure for rich Fresnel contrast on glass
+  const roomMat = new THREE.MeshBasicMaterial({ color: 0x2c2824, side: THREE.BackSide });
+  const roomBox = new THREE.Mesh(new THREE.BoxGeometry(36, 16, 36), roomMat);
+  roomBox.position.set(0, 6, 0);
+  envScene.add(roomBox);
+
+  // Bright cool daylight street-sky softbox (front/upper) -> creates crisp diagonal sky glints on storefront & SPA glass
+  const skyPanel = new THREE.Mesh(
+    new THREE.PlaneGeometry(24, 9),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(5.2, 5.8, 6.6) })
+  );
+  skyPanel.position.set(0, 9.5, 14);
+  skyPanel.rotation.x = Math.PI * 0.18;
+  skyPanel.rotation.y = Math.PI;
+  envScene.add(skyPanel);
+
+  // Warm 3000K linear architectural ceiling light strips -> reflects sharply in glass & polished floors
+  const stripMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(6.8, 5.4, 3.6) });
+  for (const sx of [-6.5, 0, 6.5]) {
+    const strip = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 24), stripMat);
+    strip.position.set(sx, 12.2, 0);
+    strip.rotation.x = Math.PI / 2;
+    envScene.add(strip);
+  }
+
+  // Side accent light cards (warm-cool contrast for chrome, stainless steel & glass edges)
+  const warmCard = new THREE.Mesh(
+    new THREE.PlaneGeometry(14, 5),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(4.5, 3.5, 2.3) })
+  );
+  warmCard.position.set(16, 5.2, -2);
+  warmCard.rotation.y = -Math.PI / 2;
+  envScene.add(warmCard);
+
+  const coolCard = new THREE.Mesh(
+    new THREE.PlaneGeometry(14, 5),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(3.0, 3.6, 4.4) })
+  );
+  coolCard.position.set(-16, 5.6, 2);
+  coolCard.rotation.y = Math.PI / 2;
+  envScene.add(coolCard);
+
+  // Warm travertine floor bounce
+  const floorBounce = new THREE.Mesh(
+    new THREE.PlaneGeometry(34, 34),
+    new THREE.MeshBasicMaterial({ color: 0x564c40 })
+  );
+  floorBounce.position.set(0, -1.8, 0);
+  floorBounce.rotation.x = -Math.PI / 2;
+  envScene.add(floorBounce);
+
+  return envScene;
+}
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+pmrem.compileEquirectangularShader();
+const archEnvScene = createArchStudioEnv();
+const envTex = pmrem.fromScene(archEnvScene, 0.025).texture;
+scene.environment = envTex;
+scene.environmentIntensity = 0.72;
+
+// Sculpted architectural lighting: lower flat ambient + stronger directional sunlight + physical-decay warm pools
+const hemi = new THREE.HemisphereLight(0xFFF4E4, 0x7A6A58, 0.28);
 scene.add(hemi);
 
-const dirLight = new THREE.DirectionalLight(0xFFF0D6, 1.55);
+const dirLight = new THREE.DirectionalLight(0xFFF0D4, 1.85);
 dirLight.position.copy(b2t(6.8, -11.0, 12.5));
 dirLight.target.position.copy(b2t(4.4, 5.0, 1.2));
 scene.add(dirLight.target);
@@ -562,51 +639,55 @@ dirLight.shadow.camera.left = -12;
 dirLight.shadow.camera.right = 12;
 dirLight.shadow.camera.top = 14;
 dirLight.shadow.camera.bottom = -14;
-dirLight.shadow.bias = -0.0005;
-dirLight.shadow.normalBias = 0.025;
+dirLight.shadow.bias = -0.0004;
+dirLight.shadow.normalBias = 0.022;
 scene.add(dirLight);
 
-const dirFill = new THREE.DirectionalLight(0xDDEAF6, 0.32);
+const dirFill = new THREE.DirectionalLight(0xCFE0F5, 0.24);
 dirFill.position.copy(b2t(-8.0, 16.0, 10.0));
 scene.add(dirFill);
 
-// Zone-specific architectural lights + indirect background LED cove wall-washers
+// Zone-specific architectural lights with physical decay (creates rich warm light pools & shadow contrast)
 const interiorLightCoords = [
   // Primary architectural key lights (cast soft shadows)
-  [2.8,  4.3, 2.20, 2.6, 10.5, 'lobby',    0xFFD9A6, true],   // Washi pendants warm key
-  [2.1,  8.9, 2.55, 2.5,  9.5, 'spa',      0xF2F7FF, true],   // Crisp 4000K SPA key
+  [2.8,  4.3, 2.25, 5.8, 11.0, 'lobby',    0xFFD59A, true],   // Washi pendants warm key
+  [2.1,  8.9, 2.55, 5.5, 10.0, 'spa',      0xF0F7FF, true],   // Crisp 4000K SPA key
+  [2.3, 14.3, 2.55, 4.8, 10.0, 'boarding', 0xFFEDD0, true],   // 14 Dog suites ceiling key
+  [6.6, 14.3, 2.55, 4.8, 10.0, 'boarding', 0xFFECD0, false],  // 8 Quiet cat suites ceiling key
   // Indirect background LED cove & niche wall-washers (warm 3000K & borrowed 4800K daylight)
-  [4.46,-0.4, 3.05, 2.0,  7.5, 'lobby',    0xFFD492, false],  // Storefront oak portal & fascia halo wash
-  [4.4,  0.8, 2.45, 1.6,  8.0, 'lobby',    0xFFE0B2, false],  // 6-bay live-pet showcase warm wash
-  [0.55, 3.4, 2.20, 1.45, 6.5, 'lobby',    0xFFD496, false],  // Left sofa bamboo wainscot cove wash
-  [0.55, 6.6, 2.15, 1.55, 6.0, 'lobby',    0xF2F8FF, false],  // Left-rear borrowed-daylight corner wash
-  [6.50, 6.5, 2.10, 1.65, 6.5, 'lobby',    0xFFD699, false],  // AI 65" feature wall perimeter halo wash
-  [8.15, 2.8, 2.15, 1.55, 6.2, 'lobby',    0xFFCE88, false],  // Right boutique 8-bay oak shelves (front)
-  [8.15, 5.6, 2.15, 1.55, 6.2, 'lobby',    0xFFCE88, false],  // Right boutique 8-bay oak shelves (rear)
-  [0.55, 8.9, 1.95, 1.35, 5.5, 'spa',      0xFFF0D4, false],  // SPA shampoo niche & tub wall-wash
-  [3.25,10.8, 2.30, 1.75, 6.5, 'spa',      0xEAF4FF, false],  // Water Lab showcase grazing LED
-  [6.8,  9.5, 2.55, 1.25, 7.5, 'pantry',   0xFFF4E4, false],  // Clean pantry
-  [2.3, 14.3, 2.55, 2.0,  9.5, 'boarding', 0xFFF0D6, false],  // 14 Dog suites ceiling wash
-  [2.4, 17.0, 2.15, 1.45, 6.0, 'boarding', 0xFFD596, false],  // Dog boarding rear feature wall cove wash
-  [6.6, 14.3, 2.55, 2.0,  9.5, 'boarding', 0xFFEFD4, false],  // 8 Quiet cat suites ceiling wash
-  [6.65,17.0, 2.15, 1.45, 6.0, 'boarding', 0xFFD596, false],  // Cat room rear feature wall cove wash
-  [2.1, 19.7, 2.55, 1.75, 8.0, 'iso',      0xEEF8FF, false],  // Negative-pressure isolation
-  [6.1, 19.5, 2.55, 2.0,  8.5, 'mep',      0xF4F7FA, false],  // Central MEP plant
+  [4.46,-0.4, 3.05, 4.2,  8.0, 'lobby',    0xFFCE85, false],  // Storefront oak portal & fascia halo wash
+  [4.4,  0.8, 2.45, 3.4,  8.0, 'lobby',    0xFFDCA6, false],  // 6-bay live-pet showcase warm wash
+  [0.55, 3.4, 2.20, 2.8,  6.5, 'lobby',    0xFFCF8A, false],  // Left sofa bamboo wainscot cove wash
+  [0.55, 6.6, 2.15, 3.2,  6.2, 'lobby',    0xEBF6FF, false],  // Left-rear borrowed-daylight corner wash
+  [6.50, 6.5, 2.10, 3.6,  6.8, 'lobby',    0xFFD28E, false],  // AI 65" feature wall perimeter halo wash
+  [8.15, 2.8, 2.15, 3.2,  6.2, 'lobby',    0xFFC97A, false],  // Right boutique 8-bay oak shelves (front)
+  [8.15, 5.6, 2.15, 3.2,  6.2, 'lobby',    0xFFC97A, false],  // Right boutique 8-bay oak shelves (rear)
+  [0.55, 8.9, 1.95, 2.6,  5.5, 'spa',      0xFFEDD0, false],  // SPA shampoo niche & tub wall-wash
+  [3.25,10.8, 2.30, 3.8,  6.8, 'spa',      0xE4F2FF, false],  // Water Lab showcase grazing LED
+  [6.8,  9.5, 2.55, 2.8,  7.5, 'pantry',   0xFFF2DF, false],  // Clean pantry
+  [2.4, 17.0, 2.15, 2.8,  6.0, 'boarding', 0xFFD08C, false],  // Dog boarding rear feature wall cove wash
+  [6.65,17.0, 2.15, 2.8,  6.0, 'boarding', 0xFFD08C, false],  // Cat room rear feature wall cove wash
+  [2.1, 19.7, 2.55, 3.8,  8.0, 'iso',      0xEAF7FF, false],  // Negative-pressure isolation
+  [6.1, 19.5, 2.55, 4.2,  8.5, 'mep',      0xF0F5FA, false],  // Central MEP plant
 ];
 const interiorLights = [];
 for (const [bx, by, bz, inten, dist, zone, col, castSh] of interiorLightCoords) {
-  const pl = new THREE.PointLight(col, inten, dist, 1.45);
+  const pl = new THREE.PointLight(col, inten, dist, 1.85);
   pl.position.copy(b2t(bx, by, bz));
   if (castSh) {
     pl.castShadow = true;
     pl.shadow.mapSize.set(1024, 1024);
-    pl.shadow.bias = -0.0008;
+    pl.shadow.bias = -0.0006;
     pl.shadow.normalBias = 0.025;
   }
   pl.userData = { baseIntensity: inten, zone };
   scene.add(pl);
   interiorLights.push(pl);
 }
+
+// Direct hardware-MSAA WebGL rendering (100% NaN-safe, razor-sharp architectural lines at 60fps)
+const composer = null;
+const bloomPass = null;
 
 // =========================================================================
 // Room Waypoints (Exact BIM Coordinates)
@@ -630,16 +711,16 @@ const ROOMS = {
 const HOTSPOTS = [
   {
     id: 'hs_storefront', num: 1, room: 'storefront',
-    label: '快装门头与 6 舱活体橱窗', tag: '引流门面 · 全季5.0模数干挂',
-    pos: [4.46, 0.15, 2.05],
-    desc: '采用全季 5.0 模数干挂低造价快装门头，搭配 6 舱微正压活体销售引流橱窗，路过客流一眼可见洁净零异味的萌宠状态，自然拉升进店率。',
+    label: '快装门头与防逃逸双门互锁', tag: '引流门面 · 1.5m 防逃逸互锁风淋玄关',
+    pos: [4.46, 0.45, 1.95],
+    desc: '全季 5.0 模数干挂快装门头 + 6 舱微正压活体引流橱窗；入口配备 0mm 密闭全自动电动玻璃门 + 1.50m 深无框超白钢化玻璃防逃逸双门互锁玄关，外门开启时内门自动磁力锁定，彻底杜绝宠物冲出马路。',
     metrics: [
+      { v: '双门互锁', k: '防宠物冲出玄关' },
       { v: '6 舱微正压', k: '活体引流橱窗' },
       { v: '模数干挂', k: '低造价快装' },
-      { v: '3000K', k: '日式暖光门面' },
     ],
     media: [
-      { src: 'media/v23_01_storefront.webp', cap: 'V2.3 全季 5.0 模数干挂门头与 6 舱活体橱窗' },
+      { src: 'media/v23_01_storefront.webp', cap: 'V2.3 全季 5.0 模数干挂门头、6 舱活体橱窗与双门防逃逸入口' },
     ],
   },
   {
@@ -817,6 +898,12 @@ const AI_POD_COORDS = [
 let groupCeiling = null;
 let groupHvac = null;
 let groupRoof = null;
+let doorOuterL = null, doorOuterR = null;
+let doorInnerL = null, doorInnerR = null;
+let doorOuterLBaseX = 0, doorOuterRBaseX = 0;
+let interlockLedMats = [];
+let outerDoorOpen = 0; // 0 = tightly closed (0mm), 1 = open
+let innerDoorOpen = 0; // 0 = locked closed, 1 = open
 let modelReady = false;
 
 const loaderBar = document.getElementById('loader-bar');
@@ -829,19 +916,46 @@ const gltfLoader = new GLTFLoader();
 gltfLoader.setDRACOLoader(dracoLoader);
 
 const clearGlassMat = new THREE.MeshPhysicalMaterial({
-  color: 0xeef6fa, transparent: true, opacity: 0.14,
-  roughness: 0.05, metalness: 0.08, envMapIntensity: 1.55,
-  depthWrite: false, side: THREE.DoubleSide,
+  color: 0xd0eaec,
+  transparent: true,
+  opacity: 0.23,
+  roughness: 0.025,
+  metalness: 0.14,
+  ior: 1.52,
+  reflectivity: 1.0,
+  specularIntensity: 1.0,
+  specularColor: new THREE.Color(0xffffff),
+  clearcoat: 1.0,
+  clearcoatRoughness: 0.015,
+  envMapIntensity: 3.6,
+  depthWrite: false,
+  side: THREE.DoubleSide,
 });
 const frostedGlassMat = new THREE.MeshPhysicalMaterial({
-  color: 0xf0f4f5, transparent: true, opacity: 0.52,
-  roughness: 0.44, metalness: 0.04, envMapIntensity: 0.9,
-  depthWrite: false, side: THREE.DoubleSide,
+  color: 0xe4eff2,
+  transparent: true,
+  opacity: 0.58,
+  roughness: 0.36,
+  metalness: 0.06,
+  ior: 1.48,
+  clearcoat: 0.65,
+  clearcoatRoughness: 0.18,
+  envMapIntensity: 1.9,
+  depthWrite: false,
+  side: THREE.DoubleSide,
 });
 const flutedGlassMat = new THREE.MeshPhysicalMaterial({
-  color: 0xf4f7f8, transparent: true, opacity: 0.34,
-  roughness: 0.24, metalness: 0.06, envMapIntensity: 1.15,
-  depthWrite: false, side: THREE.DoubleSide,
+  color: 0xd8ebee,
+  transparent: true,
+  opacity: 0.38,
+  roughness: 0.16,
+  metalness: 0.10,
+  ior: 1.52,
+  clearcoat: 0.9,
+  clearcoatRoughness: 0.05,
+  envMapIntensity: 2.6,
+  depthWrite: false,
+  side: THREE.DoubleSide,
 });
 
 function upgradeMaterialForRenderedWebGL(mesh, mat) {
@@ -871,21 +985,32 @@ function upgradeMaterialForRenderedWebGL(mesh, mat) {
     if (isClearGlass) return clearGlassMat;
   }
 
-  // Boost emissive glow (2.4..3.2) on all background LED coves, shelf strips, halos, washi pendants & borrowed-daylight corners
+  // Boost emissive glow on all background LED coves, shelf strips, halos, washi pendants & borrowed-daylight corners
   if (mat.emissive && (mat.emissive.r + mat.emissive.g + mat.emissive.b > 0.05)) {
     if (mn.includes('daylightcove')) {
       mat.emissive.setHex(0xF5FAFF);
-      mat.emissiveIntensity = 2.8;
+      mat.emissiveIntensity = 3.2;
     } else if (mn.includes('washi')) {
-      mat.emissive.setHex(0xFFE0A8);
-      mat.emissiveIntensity = 2.35;
+      mat.emissive.setHex(0xFFDF9E);
+      mat.emissiveIntensity = 2.6;
     } else if (mn.includes('led') || mn.includes('halo') || mn.includes('soffit') || mn.includes('grazing')) {
-      mat.emissiveIntensity = Math.max(mat.emissiveIntensity || 1.0, 2.9);
+      mat.emissiveIntensity = Math.max(mat.emissiveIntensity || 1.0, 3.2);
     } else {
-      mat.emissiveIntensity = Math.max(mat.emissiveIntensity || 1.0, 1.35);
+      mat.emissiveIntensity = Math.max(mat.emissiveIntensity || 1.0, 1.45);
     }
   }
-  mat.envMapIntensity = 0.88;
+  // Enhance physical material separation: crisp metallic sheen & subtle floor reflection
+  const isMetal = (mat.metalness !== undefined && mat.metalness > 0.45) || mn.includes('steel') || mn.includes('chrome') || mn.includes('bronze') || mn.includes('brass') || mn.includes('alum') || mn.includes('inox');
+  const isFloor = mn.includes('terrazzo') || mn.includes('floor') || mn.includes('tile') || mn.includes('marble') || mn.includes('slate');
+  if (isMetal) {
+    mat.envMapIntensity = 1.85;
+    if (mat.roughness !== undefined) mat.roughness = Math.min(mat.roughness, 0.28);
+  } else if (isFloor) {
+    mat.envMapIntensity = 1.25;
+    if (mat.roughness !== undefined) mat.roughness = Math.min(mat.roughness, 0.36);
+  } else {
+    mat.envMapIntensity = 0.92;
+  }
   if (mat.transparent && mat.opacity < 0.6) mat.depthWrite = false;
   return mat;
 }
@@ -898,6 +1023,10 @@ gltfLoader.load(
       if (obj.name === 'GROUP_CEILING') groupCeiling = obj;
       if (obj.name === 'GROUP_HVAC_DUCTS') groupHvac = obj;
       if (obj.name === 'GROUP_ROOF_SLAB') groupRoof = obj;
+      if (obj.name === 'DOOR_OUTER_L') { doorOuterL = obj; doorOuterLBaseX = obj.position.x; }
+      if (obj.name === 'DOOR_OUTER_R') { doorOuterR = obj; doorOuterRBaseX = obj.position.x; }
+      if (obj.name === 'DOOR_INNER_L') doorInnerL = obj;
+      if (obj.name === 'DOOR_INNER_R') doorInnerR = obj;
       if (obj.isMesh && obj.material) {
         if (Array.isArray(obj.material)) {
           obj.material = obj.material.map((m) => upgradeMaterialForRenderedWebGL(obj, m));
@@ -905,6 +1034,9 @@ gltfLoader.load(
           obj.material = upgradeMaterialForRenderedWebGL(obj, obj.material);
         }
         const firstMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+        if (firstMat && (firstMat.name || '').toLowerCase().includes('interlock_led')) {
+          interlockLedMats.push(firstMat);
+        }
         const isTransparent = firstMat && firstMat.transparent;
         const isRoofOrCeil = obj.parent && (obj.parent.name === 'GROUP_CEILING' || obj.parent.name === 'GROUP_ROOF_SLAB');
         obj.castShadow = !isTransparent && !isRoofOrCeil;
@@ -1129,22 +1261,24 @@ function toggleDayNight(force) {
     scene.background.setHex(0x1B2230);
     scene.fog.color.setHex(0x1B2230);
     renderer.toneMappingExposure = 0.82;
-    scene.environmentIntensity = 0.24;
-    hemi.intensity = 0.28;
-    dirLight.intensity = 0.20;
+    scene.environmentIntensity = 0.34;
+    hemi.intensity = 0.16;
+    dirLight.intensity = 0.22;
+    if (bloomPass) bloomPass.strength = 0.30;
     for (const pl of interiorLights) {
       const z = pl.userData.zone;
       pl.intensity = (z === 'lobby' || z === 'spa' || z === 'pantry')
-        ? pl.userData.baseIntensity * 0.26
+        ? pl.userData.baseIntensity * 0.28
         : pl.userData.baseIntensity * 0.72;
     }
   } else {
     scene.background.setHex(0xEAE4DA);
     scene.fog.color.setHex(0xEAE4DA);
-    renderer.toneMappingExposure = 1.08;
-    scene.environmentIntensity = 0.48;
-    hemi.intensity = 0.56;
-    dirLight.intensity = 1.55;
+    renderer.toneMappingExposure = 1.02;
+    scene.environmentIntensity = 0.72;
+    hemi.intensity = 0.28;
+    dirLight.intensity = 1.85;
+    if (bloomPass) bloomPass.strength = 0.22;
     for (const pl of interiorLights) {
       pl.intensity = pl.userData.baseIntensity;
     }
@@ -1639,6 +1773,65 @@ function animate() {
     for (const ring of aiRings) ring.scale.set(s, s, 1);
   }
 
+  // Real-Time Double-Door Anti-Escape Interlock Simulation (0mm Closed -> Outer Open / Inner Locked -> Outer Closed / Inner Open)
+  if (modelReady && !isOverview && doorOuterL && doorOuterR && doorInnerL && doorInnerR) {
+    const bPos = t2b(camera.position);
+    const inEntryLane = Math.abs(bPos.x - 4.46) < 2.2;
+    let targetOuter = 0;
+    let targetInner = 0;
+    const hud = document.getElementById('interlock-hud');
+
+    if (inEntryLane && bPos.y >= -2.35 && bPos.y < 0.35) {
+      // Approaching outer door from street: outer opens, inner stays LOCKED CLOSED
+      targetOuter = 1;
+      targetInner = 0;
+      hud.className = 'show';
+      hud.textContent = '🔒 防逃逸双门互锁：外门感应开启 · 内门自动锁定防宠冲出';
+    } else if (inEntryLane && bPos.y >= 0.35 && bPos.y <= 2.45) {
+      // Inside 1.50m vestibule or stepping through inner gate: outer closes tightly first, then inner unlocks!
+      targetOuter = 0;
+      if (outerDoorOpen < 0.12) {
+        targetInner = 1;
+        hud.className = 'show unlocked';
+        hud.textContent = '✅ 防逃逸双门互锁：外门已密闭 · 内门安全放行';
+      } else {
+        targetInner = 0;
+        hud.className = 'show';
+        hud.textContent = '🔒 防逃逸双门互锁：外门正在密闭闭合 · 内门即将放行';
+      }
+    } else {
+      targetOuter = 0;
+      targetInner = 0;
+      hud.className = '';
+    }
+
+    const rate = Math.min(1, dt * 4.5);
+    outerDoorOpen += (targetOuter - outerDoorOpen) * rate;
+    innerDoorOpen += (targetInner - innerDoorOpen) * rate;
+    if (Math.abs(outerDoorOpen) < 0.002) outerDoorOpen = 0;
+    if (Math.abs(innerDoorOpen) < 0.002) innerDoorOpen = 0;
+
+    // Slide outer automatic glass doors apart cleanly (+/- 0.88m)
+    doorOuterL.position.x = doorOuterLBaseX - outerDoorOpen * 0.88;
+    doorOuterR.position.x = doorOuterRBaseX + outerDoorOpen * 0.88;
+
+    // Swing inner frameless anti-escape gates inward into lobby (+/- 78 deg around their SS pivot posts)
+    const swingRad = innerDoorOpen * (Math.PI * 0.43);
+    doorInnerL.rotation.y = +swingRad;
+    doorInnerR.rotation.y = -swingRad;
+
+    // Update interlock post LED color (Emerald when inner unlocked, Amber-Red when locked)
+    for (const m of interlockLedMats) {
+      if (innerDoorOpen > 0.25) {
+        m.emissive.setHex(0x10B981);
+        m.color.setHex(0x10B981);
+      } else {
+        m.emissive.setHex(0xF59E0B);
+        m.color.setHex(0xF59E0B);
+      }
+    }
+  }
+
   // Advance Live Operations Simulator Ticker every 5.2s
   simTimer += dt;
   if (simTimer >= 5.2) {
@@ -1647,7 +1840,11 @@ function animate() {
     renderSimTicker();
   }
 
-  renderer.render(scene, camera);
+  if (composer) {
+    composer.render();
+  } else {
+    renderer.render(scene, camera);
+  }
   updateProjectedMarkers();
   drawMinimap();
   updateZoneLabel();
@@ -1658,6 +1855,9 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  if (composer) {
+    composer.setSize(window.innerWidth, window.innerHeight);
+  }
 });
 
 // Expose QA hooks on window for automated Playwright verification
