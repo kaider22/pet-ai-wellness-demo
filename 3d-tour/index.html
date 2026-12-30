@@ -386,7 +386,7 @@
     <div class="brand-pill">
       <span class="brand-dot"></span>
       <span class="brand-title">PETSTORY · 175.70㎡ 实景 3D 漫游</span>
-      <span class="zone-chip" id="current-zone-label">咖啡前厅</span>
+      <span class="zone-chip" id="current-zone-label">门头橱窗</span>
     </div>
   </div>
   <div class="top-actions">
@@ -497,8 +497,8 @@
 
 <!-- Bottom Room Teleport Dock -->
 <div id="dock">
-  <button class="dock-btn" data-room="storefront">门头橱窗</button>
-  <button class="dock-btn active" data-room="lobby">咖啡前厅</button>
+  <button class="dock-btn active" data-room="storefront">门头橱窗</button>
+  <button class="dock-btn" data-room="lobby">咖啡前厅</button>
   <button class="dock-btn" data-room="ai_wall">AI健康中心</button>
   <button class="dock-btn" data-room="spa">洗护SPA</button>
   <button class="dock-btn" data-room="waterlab">净软水Lab</button>
@@ -534,42 +534,75 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'hi
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.18;
+renderer.toneMappingExposure = 1.08;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 wrap.appendChild(renderer.domElement);
 
-// Soft bright IBL environment via RoomEnvironment (zero muddy dark areas)
+// Balanced IBL environment via RoomEnvironment (keeps rich shadow depth & metallic sheen)
 const pmrem = new THREE.PMREMGenerator(renderer);
 const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environment = envTex;
-scene.environmentIntensity = 0.72;
+scene.environmentIntensity = 0.48;
 
-// Warm architectural studio lighting
-const hemi = new THREE.HemisphereLight(0xFFF9F0, 0xD7C7B2, 1.25);
+// Rendered architectural lighting with real PCFSoft shadows & warm-cool contrast
+const hemi = new THREE.HemisphereLight(0xFFF6E8, 0xB8A38C, 0.56);
 scene.add(hemi);
 
-const dirLight = new THREE.DirectionalLight(0xFFF5E6, 1.15);
-dirLight.position.set(12, 18, 14);
+const dirLight = new THREE.DirectionalLight(0xFFF0D6, 1.55);
+dirLight.position.copy(b2t(6.8, -11.0, 12.5));
+dirLight.target.position.copy(b2t(4.4, 5.0, 1.2));
+scene.add(dirLight.target);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.set(2048, 2048);
+dirLight.shadow.camera.near = 1;
+dirLight.shadow.camera.far = 42;
+dirLight.shadow.camera.left = -12;
+dirLight.shadow.camera.right = 12;
+dirLight.shadow.camera.top = 14;
+dirLight.shadow.camera.bottom = -14;
+dirLight.shadow.bias = -0.0005;
+dirLight.shadow.normalBias = 0.025;
 scene.add(dirLight);
 
-const dirFill = new THREE.DirectionalLight(0xE8F1F8, 0.42);
-dirFill.position.set(-10, 12, -16);
+const dirFill = new THREE.DirectionalLight(0xDDEAF6, 0.32);
+dirFill.position.copy(b2t(-8.0, 16.0, 10.0));
 scene.add(dirFill);
 
-// Warm 3500K interior fill lights along store spine
+// Zone-specific architectural lights + indirect background LED cove wall-washers
 const interiorLightCoords = [
-  [4.4, 3.8, 2.55, 1.5, 11, 'lobby', 0xFFEAD2],
-  [2.2, 9.2, 2.55, 0.90, 9, 'spa', 0xFFF8EE],
-  [6.8, 9.5, 2.55, 1.0, 8, 'pantry', 0xFFF5E6],
-  [2.3, 14.5, 2.55, 1.35, 10, 'boarding', 0xFFF2DC],
-  [6.6, 14.5, 2.55, 1.35, 10, 'boarding', 0xFFF2DC],
-  [2.1, 19.8, 2.55, 1.15, 8, 'iso', 0xF0F9FF],
-  [6.1, 19.5, 2.55, 1.25, 8, 'mep', 0xF5F7FA],
+  // Primary architectural key lights (cast soft shadows)
+  [2.8,  4.3, 2.20, 2.6, 10.5, 'lobby',    0xFFD9A6, true],   // Washi pendants warm key
+  [2.1,  8.9, 2.55, 2.5,  9.5, 'spa',      0xF2F7FF, true],   // Crisp 4000K SPA key
+  // Indirect background LED cove & niche wall-washers (warm 3000K & borrowed 4800K daylight)
+  [4.46,-0.4, 3.05, 2.0,  7.5, 'lobby',    0xFFD492, false],  // Storefront oak portal & fascia halo wash
+  [4.4,  0.8, 2.45, 1.6,  8.0, 'lobby',    0xFFE0B2, false],  // 6-bay live-pet showcase warm wash
+  [0.55, 3.4, 2.20, 1.45, 6.5, 'lobby',    0xFFD496, false],  // Left sofa bamboo wainscot cove wash
+  [0.55, 6.6, 2.15, 1.55, 6.0, 'lobby',    0xF2F8FF, false],  // Left-rear borrowed-daylight corner wash
+  [6.50, 6.5, 2.10, 1.65, 6.5, 'lobby',    0xFFD699, false],  // AI 65" feature wall perimeter halo wash
+  [8.15, 2.8, 2.15, 1.55, 6.2, 'lobby',    0xFFCE88, false],  // Right boutique 8-bay oak shelves (front)
+  [8.15, 5.6, 2.15, 1.55, 6.2, 'lobby',    0xFFCE88, false],  // Right boutique 8-bay oak shelves (rear)
+  [0.55, 8.9, 1.95, 1.35, 5.5, 'spa',      0xFFF0D4, false],  // SPA shampoo niche & tub wall-wash
+  [3.25,10.8, 2.30, 1.75, 6.5, 'spa',      0xEAF4FF, false],  // Water Lab showcase grazing LED
+  [6.8,  9.5, 2.55, 1.25, 7.5, 'pantry',   0xFFF4E4, false],  // Clean pantry
+  [2.3, 14.3, 2.55, 2.0,  9.5, 'boarding', 0xFFF0D6, false],  // 14 Dog suites ceiling wash
+  [2.4, 17.0, 2.15, 1.45, 6.0, 'boarding', 0xFFD596, false],  // Dog boarding rear feature wall cove wash
+  [6.6, 14.3, 2.55, 2.0,  9.5, 'boarding', 0xFFEFD4, false],  // 8 Quiet cat suites ceiling wash
+  [6.65,17.0, 2.15, 1.45, 6.0, 'boarding', 0xFFD596, false],  // Cat room rear feature wall cove wash
+  [2.1, 19.7, 2.55, 1.75, 8.0, 'iso',      0xEEF8FF, false],  // Negative-pressure isolation
+  [6.1, 19.5, 2.55, 2.0,  8.5, 'mep',      0xF4F7FA, false],  // Central MEP plant
 ];
 const interiorLights = [];
-for (const [bx, by, bz, inten, dist, zone, col] of interiorLightCoords) {
-  const pl = new THREE.PointLight(col, inten, dist, 1.3);
+for (const [bx, by, bz, inten, dist, zone, col, castSh] of interiorLightCoords) {
+  const pl = new THREE.PointLight(col, inten, dist, 1.45);
   pl.position.copy(b2t(bx, by, bz));
+  if (castSh) {
+    pl.castShadow = true;
+    pl.shadow.mapSize.set(1024, 1024);
+    pl.shadow.bias = -0.0008;
+    pl.shadow.normalBias = 0.025;
+  }
   pl.userData = { baseIntensity: inten, zone };
   scene.add(pl);
   interiorLights.push(pl);
@@ -579,7 +612,7 @@ for (const [bx, by, bz, inten, dist, zone, col] of interiorLightCoords) {
 // Room Waypoints (Exact BIM Coordinates)
 // =========================================================================
 const ROOMS = {
-  storefront:   { label: '门头橱窗',   pos: [4.46, -6.20, 1.72], look: [4.46, 1.20, 1.62], overview: false },
+  storefront:   { label: '门头橱窗',   pos: [4.46, -5.20, 1.65], look: [4.46, 2.50, 1.92], overview: false },
   lobby:        { label: '咖啡前厅',   pos: [3.95,  1.62, 1.60], look: [4.35, 6.20, 1.48], overview: false },
   ai_wall:      { label: 'AI健康中心', pos: [4.85,  4.10, 1.60], look: [8.40, 4.95, 1.55], overview: false },
   spa:          { label: '洗护SPA',    pos: [1.45,  7.25, 1.58], look: [2.50, 10.65, 1.42], overview: false },
@@ -795,6 +828,68 @@ dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/
 const gltfLoader = new GLTFLoader();
 gltfLoader.setDRACOLoader(dracoLoader);
 
+const clearGlassMat = new THREE.MeshPhysicalMaterial({
+  color: 0xeef6fa, transparent: true, opacity: 0.14,
+  roughness: 0.05, metalness: 0.08, envMapIntensity: 1.55,
+  depthWrite: false, side: THREE.DoubleSide,
+});
+const frostedGlassMat = new THREE.MeshPhysicalMaterial({
+  color: 0xf0f4f5, transparent: true, opacity: 0.52,
+  roughness: 0.44, metalness: 0.04, envMapIntensity: 0.9,
+  depthWrite: false, side: THREE.DoubleSide,
+});
+const flutedGlassMat = new THREE.MeshPhysicalMaterial({
+  color: 0xf4f7f8, transparent: true, opacity: 0.34,
+  roughness: 0.24, metalness: 0.06, envMapIntensity: 1.15,
+  depthWrite: false, side: THREE.DoubleSide,
+});
+
+function upgradeMaterialForRenderedWebGL(mesh, mat) {
+  const mn = (mat.name || '').toLowerCase();
+  const on = (mesh.name || '').toLowerCase();
+  const isExcludedSolid = mn.includes('ceramic') || mn.includes('spacer') || mn.includes('plinth') || mn.includes('ui_mep_door') || mn.includes('pearl_acrylic') || mn.includes('amber');
+
+  if (!isExcludedSolid) {
+    if (mn.includes('frosted')) return frostedGlassMat;
+    if (mn.includes('fluted') || mn.includes('reeded')) return flutedGlassMat;
+    const isClearGlass = (
+      mn.includes('m_glass_clear_arch') ||
+      mn.includes('m_glass_acoustic_igu') ||
+      mn.includes('m_spawin_lowironigu') ||
+      mn.includes('temperedglass') ||
+      mn.includes('lowironglass') ||
+      mn.includes('crystalglass') ||
+      mn.includes('sightglass') ||
+      mn.includes('borosilicate') ||
+      mn.includes('clearacrylic') ||
+      mn.includes('doorglass') ||
+      on.includes('doorglass') ||
+      (on.includes('igu') && !mn.includes('spacer')) ||
+      (mat.transmission && mat.transmission > 0.2) ||
+      (mat.transparent && mat.opacity < 0.45 && !mn.includes('water'))
+    );
+    if (isClearGlass) return clearGlassMat;
+  }
+
+  // Boost emissive glow (2.4..3.2) on all background LED coves, shelf strips, halos, washi pendants & borrowed-daylight corners
+  if (mat.emissive && (mat.emissive.r + mat.emissive.g + mat.emissive.b > 0.05)) {
+    if (mn.includes('daylightcove')) {
+      mat.emissive.setHex(0xF5FAFF);
+      mat.emissiveIntensity = 2.8;
+    } else if (mn.includes('washi')) {
+      mat.emissive.setHex(0xFFE0A8);
+      mat.emissiveIntensity = 2.35;
+    } else if (mn.includes('led') || mn.includes('halo') || mn.includes('soffit') || mn.includes('grazing')) {
+      mat.emissiveIntensity = Math.max(mat.emissiveIntensity || 1.0, 2.9);
+    } else {
+      mat.emissiveIntensity = Math.max(mat.emissiveIntensity || 1.0, 1.35);
+    }
+  }
+  mat.envMapIntensity = 0.88;
+  if (mat.transparent && mat.opacity < 0.6) mat.depthWrite = false;
+  return mat;
+}
+
 gltfLoader.load(
   'assets/petstory_unit4_v23.glb',
   (gltf) => {
@@ -804,14 +899,16 @@ gltfLoader.load(
       if (obj.name === 'GROUP_HVAC_DUCTS') groupHvac = obj;
       if (obj.name === 'GROUP_ROOF_SLAB') groupRoof = obj;
       if (obj.isMesh && obj.material) {
-        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-        for (const m of mats) {
-          m.envMapIntensity = 0.85;
-          // Ensure thin glass stays transparent & non-occluding
-          if (m.transparent && m.opacity < 0.6) {
-            m.depthWrite = false;
-          }
+        if (Array.isArray(obj.material)) {
+          obj.material = obj.material.map((m) => upgradeMaterialForRenderedWebGL(obj, m));
+        } else {
+          obj.material = upgradeMaterialForRenderedWebGL(obj, obj.material);
         }
+        const firstMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+        const isTransparent = firstMat && firstMat.transparent;
+        const isRoofOrCeil = obj.parent && (obj.parent.name === 'GROUP_CEILING' || obj.parent.name === 'GROUP_ROOF_SLAB');
+        obj.castShadow = !isTransparent && !isRoofOrCeil;
+        obj.receiveShadow = !isTransparent;
       }
     });
     scene.add(root);
@@ -819,8 +916,8 @@ gltfLoader.load(
     loaderBar.style.width = '100%';
     loaderPct.textContent = '加载完成 100%';
     setTimeout(() => loaderEl.classList.add('hidden'), 320);
-    // Start at Lobby hero viewpoint
-    teleportTo('lobby', true);
+    // Start outside the street storefront entrance so user walks straight IN through the glass doors!
+    teleportTo('storefront', true);
   },
   (xhr) => {
     if (xhr.total > 0) {
@@ -1031,23 +1128,23 @@ function toggleDayNight(force) {
   if (nightMode) {
     scene.background.setHex(0x1B2230);
     scene.fog.color.setHex(0x1B2230);
-    renderer.toneMappingExposure = 0.84;
-    scene.environmentIntensity = 0.30;
-    hemi.intensity = 0.48;
-    dirLight.intensity = 0.25;
+    renderer.toneMappingExposure = 0.82;
+    scene.environmentIntensity = 0.24;
+    hemi.intensity = 0.28;
+    dirLight.intensity = 0.20;
     for (const pl of interiorLights) {
       const z = pl.userData.zone;
       pl.intensity = (z === 'lobby' || z === 'spa' || z === 'pantry')
-        ? pl.userData.baseIntensity * 0.28
+        ? pl.userData.baseIntensity * 0.26
         : pl.userData.baseIntensity * 0.72;
     }
   } else {
     scene.background.setHex(0xEAE4DA);
     scene.fog.color.setHex(0xEAE4DA);
-    renderer.toneMappingExposure = 1.18;
-    scene.environmentIntensity = 0.72;
-    hemi.intensity = 1.25;
-    dirLight.intensity = 1.15;
+    renderer.toneMappingExposure = 1.08;
+    scene.environmentIntensity = 0.48;
+    hemi.intensity = 0.56;
+    dirLight.intensity = 1.55;
     for (const pl of interiorLights) {
       pl.intensity = pl.userData.baseIntensity;
     }
