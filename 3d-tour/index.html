@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%237C5835'/><circle cx='16' cy='16' r='8' fill='%23FAF7F2'/></svg>">
+<title>PETSTORY 宠物故事 · 175.70㎡ 实景 3D 漫游与智慧工程孪生</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-ivory: #F7F3EC;
+    --glass-bg: rgba(250, 247, 242, 0.84);
+    --glass-dark: rgba(28, 25, 23, 0.78);
+    --glass-border: rgba(166, 124, 82, 0.24);
+    --ink: #231F1D;
+    --ink-muted: #685F58;
+    --oak: #A67C52;
+    --oak-deep: #7C5835;
+    --teal: #0D9488;
+    --teal-soft: rgba(13, 148, 136, 0.14);
+    --sky: #0284C7;
+    --amber: #D97706;
+    --purple: #7C3AED;
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --radius-pill: 999px;
+    --shadow-soft: 0 12px 36px rgba(28, 22, 16, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #EAE4DA;
+    font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    color: var(--ink);
+    user-select: none;
+  }
+  #canvas-wrap { position: fixed; inset: 0; z-index: 1; cursor: grab; }
+  #canvas-wrap:active { cursor: grabbing; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  /* Loading Screen */
+  #loader {
+    position: fixed; inset: 0; z-index: 100;
+    background: linear-gradient(145deg, #FAF7F2 0%, #EFE8DC 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .loader-brand {
+    font-family: 'Noto Serif SC', serif; font-size: 28px; font-weight: 700;
+    letter-spacing: 0.12em; color: var(--ink);
+  }
+  .loader-sub { font-size: 13px; color: var(--ink-muted); letter-spacing: 0.08em; }
+  .loader-bar-track {
+    width: min(320px, 78vw); height: 5px; background: rgba(166,124,82,0.18);
+    border-radius: 99px; overflow: hidden;
+  }
+  #loader-bar {
+    width: 4%; height: 100%;
+    background: linear-gradient(90deg, var(--oak), var(--teal));
+    border-radius: 99px; transition: width 0.2s ease;
+  }
+  #loader-pct { font-size: 12px; color: var(--oak-deep); font-weight: 600; }
+
+  /* Top Bar */
+  #topbar {
+    position: fixed; top: 14px; left: 16px; right: 16px; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    pointer-events: none;
+  }
+  .top-left, .top-actions { display: flex; align-items: center; gap: 8px; pointer-events: auto; flex-wrap: wrap; }
+  .brand-pill {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 14px; border-radius: var(--radius-pill);
+    background: var(--glass-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border); box-shadow: var(--shadow-soft);
+  }
+  .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--oak); }
+  .brand-title { font-family: 'Noto Serif SC', serif; font-size: 14px; font-weight: 700; letter-spacing: 0.05em; }
+  .zone-chip {
+    font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: var(--radius-pill);
+    background: rgba(166, 124, 82, 0.14); color: var(--oak-deep);
+  }
+  .btn-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 13px; border-radius: var(--radius-pill);
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    color: var(--ink); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(28,22,16,0.10);
+    transition: all 0.2s ease; white-space: nowrap;
+  }
+  .btn-pill:hover { background: #FFFFFF; transform: translateY(-1px); }
+  .btn-pill .kbd {
+    font-size: 10px; padding: 1px 5px; border-radius: 5px;
+    background: rgba(35,31,29,0.08); color: var(--ink-muted); font-weight: 600;
+  }
+  .btn-pill.active-xray {
+    background: #0F172A; color: #F8FAFC; border-color: rgba(56,189,248,0.55);
+    box-shadow: 0 8px 24px rgba(2,132,199,0.28);
+  }
+  .btn-pill.active-xray .kbd { background: rgba(255,255,255,0.18); color: #E0F2FE; }
+  .btn-pill.active-ai {
+    background: #064E3B; color: #ECFDF5; border-color: rgba(45,212,191,0.55);
+    box-shadow: 0 8px 24px rgba(13,148,136,0.30);
+  }
+  .btn-pill.active-ai .kbd { background: rgba(255,255,255,0.18); color: #CCFBF1; }
+  .btn-pill.active-warm {
+    background: var(--oak-deep); color: #FAF7F2; border-color: var(--oak);
+  }
+  .btn-pill.active-warm .kbd { background: rgba(255,255,255,0.2); color: #FFF; }
+
+  .btn-pill.active-night {
+    background: #1E293B; color: #FDE68A; border-color: rgba(253, 224, 71, 0.45);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
+  }
+  .btn-pill.active-night .kbd { background: rgba(255,255,255,0.16); color: #FEF08A; }
+
+  /* Live Store Operations Simulator Ticker (Bottom-Left, Uncluttered) */
+  #sim-ticker {
+    position: fixed; bottom: 72px; left: 16px; z-index: 19;
+    max-width: min(440px, calc(100vw - 32px));
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 14px; border-radius: 14px;
+    background: rgba(250, 247, 242, 0.90); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border); box-shadow: var(--shadow-soft);
+    cursor: pointer; transition: all 0.25s ease;
+  }
+  #sim-ticker:hover { background: #FFFFFF; transform: translateY(-1px); }
+  #sim-ticker.night {
+    background: rgba(15, 23, 42, 0.88); border-color: rgba(253, 224, 71, 0.32); color: #F1F5F9;
+  }
+  .sim-pulse {
+    width: 9px; height: 9px; border-radius: 50%; background: var(--teal); flex-shrink: 0;
+    box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.22);
+    animation: pulseDot 2s infinite;
+  }
+  #sim-ticker.night .sim-pulse { background: #FBBF24; box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.22); }
+  @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.22); opacity: 0.7; } }
+  .sim-body { flex: 1; min-width: 0; }
+  .sim-head { font-size: 10.5px; font-weight: 700; color: var(--oak-deep); letter-spacing: 0.04em; margin-bottom: 2px; display: flex; justify-content: space-between; }
+  #sim-ticker.night .sim-head { color: #FCD34D; }
+  .sim-text { font-size: 12px; font-weight: 600; line-height: 1.4; color: var(--ink); }
+  #sim-ticker.night .sim-text { color: #F8FAFC; }
+
+  /* X-Ray Legend Pill */
+  #xray-legend {
+    position: fixed; top: 64px; left: 16px; z-index: 18;
+    display: none; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: 9px 15px; border-radius: var(--radius-md);
+    background: rgba(15, 23, 42, 0.84); backdrop-filter: blur(12px);
+    color: #F1F5F9; font-size: 12px; border: 1px solid rgba(148,163,184,0.25);
+    box-shadow: var(--shadow-soft);
+  }
+  #xray-legend.show { display: flex; }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+  .leg-swatch { width: 10px; height: 10px; border-radius: 3px; }
+
+  /* AI Smart Store Value Drawer */
+  #ai-drawer {
+    position: fixed; top: 66px; left: 16px; z-index: 22;
+    width: min(360px, calc(100vw - 32px)); max-height: calc(100vh - 156px);
+    overflow-y: auto; display: none; flex-direction: column; gap: 10px;
+    padding: 16px; border-radius: var(--radius-lg);
+    background: rgba(10, 34, 30, 0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(45, 212, 191, 0.35); color: #ECFDF5;
+    box-shadow: 0 18px 44px rgba(4, 24, 20, 0.36);
+  }
+  #ai-drawer.show { display: flex; }
+  .ai-drawer-head { display: flex; align-items: center; justify-content: space-between; }
+  .ai-drawer-title { font-family: 'Noto Serif SC', serif; font-size: 15px; font-weight: 700; color: #5EEAD4; }
+  .ai-kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .ai-kpi {
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(94,234,212,0.18);
+    border-radius: 10px; padding: 7px 4px; text-align: center;
+  }
+  .ai-kpi strong { display: block; font-size: 12.5px; color: #5EEAD4; }
+  .ai-kpi span { font-size: 10.5px; color: #CBD5E1; }
+  .ai-card-item {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 12px; padding: 10px 12px; cursor: pointer; transition: all 0.2s;
+  }
+  .ai-card-item:hover { background: rgba(45,212,191,0.14); border-color: rgba(94,234,212,0.45); }
+  .ai-card-item h4 { font-size: 12.5px; color: #F0FDFA; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+  .ai-card-item h4 em { font-style: normal; font-size: 10.5px; color: #5EEAD4; font-weight: 500; }
+  .ai-card-item p { font-size: 11.5px; line-height: 1.5; color: #CBD5E1; }
+
+  /* Minimap Radar (Top-Right) */
+  #minimap-box {
+    position: fixed; top: 66px; right: 16px; z-index: 18;
+    width: 158px; padding: 10px; border-radius: var(--radius-lg);
+    background: var(--glass-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border); box-shadow: var(--shadow-soft);
+  }
+  .mm-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px; font-size: 11px; font-weight: 600; color: var(--ink-muted);
+  }
+  #minimap-canvas {
+    width: 138px; height: 224px; display: block; border-radius: 10px;
+    background: #F4EFE6; border: 1px solid rgba(166,124,82,0.22); cursor: crosshair;
+  }
+  .mm-tip { font-size: 10px; color: var(--ink-muted); text-align: center; margin-top: 5px; }
+
+  /* Bottom Room Teleport Dock */
+  #dock {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 20;
+    max-width: calc(100vw - 24px);
+    display: flex; align-items: center; gap: 5px; overflow-x: auto;
+    padding: 7px 10px; border-radius: var(--radius-pill);
+    background: var(--glass-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border); box-shadow: var(--shadow-soft);
+    scrollbar-width: none;
+  }
+  #dock::-webkit-scrollbar { display: none; }
+  .dock-btn {
+    border: none; background: transparent; color: var(--ink);
+    font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: var(--radius-pill);
+    cursor: pointer; white-space: nowrap; transition: all 0.2s ease;
+  }
+  .dock-btn:hover { background: rgba(166, 124, 82, 0.14); }
+  .dock-btn.active {
+    background: var(--ink); color: #FAF7F2;
+    box-shadow: 0 4px 12px rgba(35,31,29,0.22);
+  }
+
+  /* Controls Hint */
+  #controls-hint {
+    position: fixed; bottom: 72px; right: 16px; z-index: 15;
+    padding: 6px 12px; border-radius: var(--radius-pill);
+    background: rgba(35,31,29,0.62); color: #FAF7F2; font-size: 11px;
+    backdrop-filter: blur(8px); pointer-events: none; transition: opacity 0.4s;
+    white-space: nowrap;
+  }
+
+  /* 3D Projected Hotspots & AI HUD Tags */
+  #overlay-layer { position: fixed; inset: 0; z-index: 10; pointer-events: none; overflow: hidden; }
+  .hotspot-pin {
+    position: absolute; transform: translate(-50%, -50%);
+    pointer-events: auto; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    padding: 5px 10px 5px 6px; border-radius: var(--radius-pill);
+    background: rgba(250, 247, 242, 0.92); backdrop-filter: blur(8px);
+    border: 1.5px solid var(--oak); color: var(--ink);
+    font-size: 11.5px; font-weight: 600; white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(28, 22, 16, 0.18);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .hotspot-pin:hover { transform: translate(-50%, -54%) scale(1.05); background: #FFF; z-index: 15; }
+  .hotspot-num {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--oak-deep); color: #FFF; font-size: 10.5px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  .ai-hud-tag {
+    position: absolute; transform: translate(-50%, -50%);
+    pointer-events: auto; cursor: pointer;
+    max-width: 220px; padding: 8px 11px; border-radius: 12px;
+    background: rgba(6, 46, 40, 0.88); backdrop-filter: blur(10px);
+    border: 1px solid rgba(45, 212, 191, 0.55); color: #ECFDF5;
+    box-shadow: 0 10px 26px rgba(4, 24, 20, 0.34);
+    transition: transform 0.2s ease;
+  }
+  .ai-hud-tag:hover { transform: translate(-50%, -54%) scale(1.04); }
+  .ai-hud-tag .ai-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 10px; font-weight: 700; color: #5EEAD4; letter-spacing: 0.04em; margin-bottom: 3px;
+  }
+  .ai-hud-tag .ai-badge::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%; background: #2DD4BF;
+    box-shadow: 0 0 8px #2DD4BF;
+  }
+  .ai-hud-tag .ai-t { font-size: 12px; font-weight: 700; color: #FFF; margin-bottom: 2px; }
+  .ai-hud-tag .ai-d { font-size: 10.5px; line-height: 1.4; color: #CCFBF1; }
+
+  /* Hotspot Detail Side Card */
+  #hotspot-card {
+    position: fixed; top: 66px; right: 16px; z-index: 25;
+    width: min(390px, calc(100vw - 32px)); max-height: calc(100vh - 175px);
+    overflow-y: auto; display: none; flex-direction: column; gap: 12px;
+    padding: 18px; border-radius: var(--radius-lg);
+    background: rgba(252, 249, 244, 0.95); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--glass-border); box-shadow: 0 20px 52px rgba(28, 22, 16, 0.22);
+  }
+  #hotspot-card.show { display: flex; }
+  .hc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .hc-tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    padding: 3px 9px; border-radius: var(--radius-pill);
+    background: rgba(166,124,82,0.15); color: var(--oak-deep); margin-bottom: 5px;
+  }
+  .hc-title { font-family: 'Noto Serif SC', serif; font-size: 17px; font-weight: 700; line-height: 1.35; }
+  .btn-close {
+    width: 28px; height: 28px; border-radius: 50%; border: none;
+    background: rgba(35,31,29,0.08); color: var(--ink); font-size: 16px; cursor: pointer;
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  }
+  .btn-close:hover { background: rgba(35,31,29,0.16); }
+  .hc-desc { font-size: 13px; line-height: 1.65; color: #3F3934; }
+  .hc-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .hc-metric {
+    background: #F4EFE6; border: 1px solid rgba(166,124,82,0.18);
+    border-radius: 10px; padding: 9px 7px; text-align: center;
+  }
+  .hc-metric strong { display: block; font-size: 13px; color: var(--oak-deep); font-weight: 700; }
+  .hc-metric span { font-size: 10.5px; color: var(--ink-muted); }
+  .hc-media-grid { display: flex; flex-direction: column; gap: 8px; }
+  .hc-img-wrap {
+    position: relative; border-radius: 12px; overflow: hidden;
+    border: 1px solid rgba(166,124,82,0.2); cursor: zoom-in; background: #EAE4DA;
+  }
+  .hc-img-wrap img { width: 100%; display: block; object-fit: cover; }
+  .hc-img-cap {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 5px 10px; font-size: 11px; color: #FFF;
+    background: linear-gradient(transparent, rgba(20,16,12,0.72));
+  }
+  .hc-ai-extra {
+    background: #ECFDF5; border: 1px solid rgba(13,148,136,0.28);
+    border-radius: 12px; padding: 11px 12px; font-size: 12px; line-height: 1.6; color: #064E3B;
+  }
+  .hc-ai-extra strong { display: block; margin-bottom: 4px; color: #0F766E; }
+
+  /* Lightbox */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(18, 15, 13, 0.88); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; flex-direction: column; gap: 12px;
+    padding: 24px; cursor: zoom-out;
+  }
+  #lightbox.show { display: flex; }
+  #lightbox img { max-width: 92vw; max-height: 82vh; border-radius: 12px; box-shadow: 0 24px 64px rgba(0,0,0,0.5); }
+  #lightbox-cap { color: #F5F0E8; font-size: 13px; }
+
+  /* Mobile Virtual Joystick */
+  #joy-zone {
+    position: fixed; bottom: 78px; left: 18px; z-index: 19;
+    width: 112px; height: 112px; border-radius: 50%;
+    background: rgba(250,247,242,0.34); backdrop-filter: blur(6px);
+    border: 1.5px solid rgba(166,124,82,0.42);
+    display: none; touch-action: none;
+  }
+  #joy-knob {
+    position: absolute; left: 50%; top: 50%; width: 44px; height: 44px;
+    transform: translate(-50%, -50%); border-radius: 50%;
+    background: rgba(124, 88, 53, 0.78); box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+    pointer-events: none;
+  }
+
+  @media (max-width: 768px) {
+    #minimap-box { display: none; }
+    #controls-hint { display: none; }
+    #joy-zone { display: block; }
+    .btn-pill .kbd { display: none; }
+    .brand-title { font-size: 12.5px; }
+    .btn-pill { padding: 7px 10px; font-size: 11.5px; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-brand">PETSTORY · 宠物故事</div>
+  <div class="loader-sub">175.70㎡ 冻结参数 BIM 实景 3D 漫游 · 正在加载空间与机电管综</div>
+  <div class="loader-bar-track"><div id="loader-bar"></div></div>
+  <div id="loader-pct">加载中 4%</div>
+</div>
+
+<div id="canvas-wrap"></div>
+<div id="overlay-layer"></div>
+
+<!-- Top Toolbar -->
+<div id="topbar">
+  <div class="top-left">
+    <div class="brand-pill">
+      <span class="brand-dot"></span>
+      <span class="brand-title">PETSTORY · 175.70㎡ 实景 3D 漫游</span>
+      <span class="zone-chip" id="current-zone-label">咖啡前厅</span>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn-pill" id="btn-daynight" title="切换白天营业高峰与夜间寄养节能模拟">
+      <span id="daynight-label">☀ 白天高峰</span><span class="kbd">N</span>
+    </button>
+    <button class="btn-pill" id="btn-xray" title="透视吊顶管综与3D气流模拟">
+      <span>透视管综 + CFD气流</span><span class="kbd">X</span>
+    </button>
+    <button class="btn-pill" id="btn-ai" title="展示AI为门店带来的4大经营价值">
+      <span>AI 智慧门店</span><span class="kbd">I</span>
+    </button>
+    <button class="btn-pill" id="btn-cruise" title="全店第一人称自动漫游">
+      <span>自动漫游</span><span class="kbd">C</span>
+    </button>
+    <button class="btn-pill active-warm" id="btn-hotspots" title="显示或隐藏设计亮点锚点">
+      <span>亮点锚点</span><span class="kbd">H</span>
+    </button>
+    <button class="btn-pill" id="btn-fps" title="切换鼠标锁定FPS模式">
+      <span>FPS 锁定</span><span class="kbd">F</span>
+    </button>
+  </div>
+</div>
+
+<!-- X-Ray Legend -->
+<div id="xray-legend">
+  <strong style="color:#38BDF8;">透视管综 &amp; OpenFOAM CFD 实时气流</strong>
+  <span class="leg-item"><span class="leg-swatch" style="background:#38BDF8;"></span>天蓝 · 医疗级微孔送风</span>
+  <span class="leg-item"><span class="leg-swatch" style="background:#F59E0B;"></span>暖琥珀 · 22舱独立低位排风</span>
+  <span class="leg-item"><span class="leg-swatch" style="background:#A78BFA;"></span>深紫 · 负压隔离 100% 直排室外</span>
+</div>
+
+<!-- AI Smart Store Value Drawer -->
+<div id="ai-drawer">
+  <div class="ai-drawer-head">
+    <div class="ai-drawer-title">AI 为门店带来的 4 大核心价值</div>
+    <button class="btn-close" id="ai-drawer-close" style="background:rgba(255,255,255,0.12);color:#FFF;">&times;</button>
+  </div>
+  <div class="ai-kpi-row">
+    <div class="ai-kpi"><strong>省人力</strong><span>无专职前台</span></div>
+    <div class="ai-kpi"><strong>提复购</strong><span>主动识客</span></div>
+    <div class="ai-kpi"><strong>零客诉</strong><span>全程可溯</span></div>
+    <div class="ai-kpi"><strong>降能耗</strong><span>变频联动</span></div>
+  </div>
+  <div class="ai-card-item" data-jump="ai_wall">
+    <h4>1. 无前台 AI 主动迎宾与客群识别 <em>咖啡前厅 / 65" 大屏</em></h4>
+    <p>老客携宠进门即精准叫出宠物名字、历史肤质与偏好套餐，大屏实时展示服务进度，省去专职前台，大幅提升复购与信任感。</p>
+  </div>
+  <div class="ai-card-item" data-jump="spa">
+    <h4>2. AI 视觉员工 SOP 规范督导 <em>洗护 SPA 间</em></h4>
+    <p>吊顶 AI 视觉全流程核验洗护步骤、防漏消毒、防暴力操作，自动生成洗护安心短视频发给主人，彻底消除客诉隐患。</p>
+  </div>
+  <div class="ai-card-item" data-jump="dog_boarding">
+    <h4>3. 24 小时 AI 健康哨兵与排风联动 <em>14 间犬寄养 / 8 间猫房</em></h4>
+    <p>全天候监测进食、饮水、如厕、焦虑吠叫与异常体征，联动单舱氨气探头自动加大排风，异常即时预警店长并推送宠主日报。</p>
+  </div>
+  <div class="ai-card-item" data-jump="mep">
+    <h4>4. AI 感控与夜间变频节能 <em>负压隔离间 / 集中设备间</em></h4>
+    <p>自动盯防 -18 Pa 负压、监测滤网压差与净软水余氯，夜间按寄养入住率智能变频降耗，显著降低日常运维与电费成本。</p>
+  </div>
+</div>
+
+<!-- 2D Minimap Radar -->
+<div id="minimap-box">
+  <div class="mm-header">
+    <span>V2.3 平面雷达</span>
+    <span id="mm-coords">4.0, 1.6</span>
+  </div>
+  <canvas id="minimap-canvas" width="276" height="448"></canvas>
+  <div class="mm-tip">点击平面任意位置瞬移</div>
+</div>
+
+<!-- Hotspot Detail Card -->
+<div id="hotspot-card">
+  <div class="hc-top">
+    <div>
+      <div class="hc-tag" id="hc-tag">亮点</div>
+      <div class="hc-title" id="hc-title">标题</div>
+    </div>
+    <button class="btn-close" id="hc-close">&times;</button>
+  </div>
+  <div class="hc-desc" id="hc-desc"></div>
+  <div class="hc-metrics" id="hc-metrics"></div>
+  <div class="hc-ai-extra" id="hc-ai-extra" style="display:none;"></div>
+  <div class="hc-media-grid" id="hc-media"></div>
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox">
+  <img id="lightbox-img" src="" alt="放大预览">
+  <div id="lightbox-cap"></div>
+</div>
+
+<!-- Live Store Operations Simulator Ticker -->
+<div id="sim-ticker" title="点击跳转至当前模拟经营实况区域">
+  <span class="sim-pulse"></span>
+  <div class="sim-body">
+    <div class="sim-head"><span id="sim-mode-tag">模拟经营实况 · 白天营业高峰</span><span id="sim-step-tag">1 / 6</span></div>
+    <div class="sim-text" id="sim-text">① 路人驻足 6 舱微正压活体展示橱窗引流 → 自然进店</div>
+  </div>
+</div>
+
+<!-- Controls Hint -->
+<div id="controls-hint">WASD / 方向键漫游（Shift 加速） · 鼠标拖拽环顾 · 按 N 切换昼夜模拟 · 按 X 透视管综 · 按 I 开启 AI 智慧门店</div>
+
+<!-- Mobile Virtual Joystick -->
+<div id="joy-zone"><div id="joy-knob"></div></div>
+
+<!-- Bottom Room Teleport Dock -->
+<div id="dock">
+  <button class="dock-btn" data-room="storefront">门头橱窗</button>
+  <button class="dock-btn active" data-room="lobby">咖啡前厅</button>
+  <button class="dock-btn" data-room="ai_wall">AI健康中心</button>
+  <button class="dock-btn" data-room="spa">洗护SPA</button>
+  <button class="dock-btn" data-room="waterlab">净软水Lab</button>
+  <button class="dock-btn" data-room="dog_boarding">14间犬寄养</button>
+  <button class="dock-btn" data-room="cat_room">8间猫房</button>
+  <button class="dock-btn" data-room="isolation">负压隔离</button>
+  <button class="dock-btn" data-room="mep">集中设备间</button>
+  <button class="dock-btn" data-room="overview">全店俯视</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// =========================================================================
+// Coordinate helper: Blender Z-up (x, y, z) -> glTF/Three.js Y-up (x, z, -y)
+// =========================================================================
+const b2t = (x, y, z) => new THREE.Vector3(x, z, -y);
+const t2b = (v) => ({ x: v.x, y: -v.z, z: v.y });
+
+// =========================================================================
+// Scene, Camera, Renderer (Warm Bright Ji Hotel 5.0 Aesthetic)
+// =========================================================================
+const wrap = document.getElementById('canvas-wrap');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xEAE4DA);
+scene.fog = new THREE.FogExp2(0xEAE4DA, 0.0085);
+
+const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.08, 120);
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+wrap.appendChild(renderer.domElement);
+
+// Soft bright IBL environment via RoomEnvironment (zero muddy dark areas)
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environment = envTex;
+scene.environmentIntensity = 0.72;
+
+// Warm architectural studio lighting
+const hemi = new THREE.HemisphereLight(0xFFF9F0, 0xD7C7B2, 1.25);
+scene.add(hemi);
+
+const dirLight = new THREE.DirectionalLight(0xFFF5E6, 1.15);
+dirLight.position.set(12, 18, 14);
+scene.add(dirLight);
+
+const dirFill = new THREE.DirectionalLight(0xE8F1F8, 0.42);
+dirFill.position.set(-10, 12, -16);
+scene.add(dirFill);
+
+// Warm 3500K interior fill lights along store spine
+const interiorLightCoords = [
+  [4.4, 3.8, 2.55, 1.5, 11, 'lobby', 0xFFEAD2],
+  [2.2, 9.2, 2.55, 0.90, 9, 'spa', 0xFFF8EE],
+  [6.8, 9.5, 2.55, 1.0, 8, 'pantry', 0xFFF5E6],
+  [2.3, 14.5, 2.55, 1.35, 10, 'boarding', 0xFFF2DC],
+  [6.6, 14.5, 2.55, 1.35, 10, 'boarding', 0xFFF2DC],
+  [2.1, 19.8, 2.55, 1.15, 8, 'iso', 0xF0F9FF],
+  [6.1, 19.5, 2.55, 1.25, 8, 'mep', 0xF5F7FA],
+];
+const interiorLights = [];
+for (const [bx, by, bz, inten, dist, zone, col] of interiorLightCoords) {
+  const pl = new THREE.PointLight(col, inten, dist, 1.3);
+  pl.position.copy(b2t(bx, by, bz));
+  pl.userData = { baseIntensity: inten, zone };
+  scene.add(pl);
+  interiorLights.push(pl);
+}
+
+// =========================================================================
+// Room Waypoints (Exact BIM Coordinates)
+// =========================================================================
+const ROOMS = {
+  storefront:   { label: '门头橱窗',   pos: [4.46, -6.20, 1.72], look: [4.46, 1.20, 1.62], overview: false },
+  lobby:        { label: '咖啡前厅',   pos: [3.95,  1.62, 1.60], look: [4.35, 6.20, 1.48], overview: false },
+  ai_wall:      { label: 'AI健康中心', pos: [4.85,  4.10, 1.60], look: [8.40, 4.95, 1.55], overview: false },
+  spa:          { label: '洗护SPA',    pos: [1.45,  7.25, 1.58], look: [2.50, 10.65, 1.42], overview: false },
+  waterlab:     { label: '净软水Lab',  pos: [2.05,  8.35, 1.58], look: [3.30, 11.15, 1.48], overview: false },
+  dog_boarding: { label: '14间犬寄养', pos: [2.45, 11.75, 1.56], look: [2.35, 16.50, 1.35], overview: false },
+  cat_room:     { label: '8间猫房',    pos: [6.36, 11.90, 1.56], look: [6.75, 16.20, 1.35], overview: false },
+  isolation:    { label: '负压隔离',   pos: [1.22, 18.10, 1.56], look: [1.15, 20.50, 1.42], overview: false },
+  mep:          { label: '集中设备间', pos: [5.08, 18.85, 1.52], look: [6.85, 20.45, 1.35], overview: false },
+  overview:     { label: '全店俯视',   pos: [-7.20, -4.20, 13.80], look: [4.40, 10.60, 1.20], overview: true },
+};
+
+// =========================================================================
+// 10 Interactive Highlight Beacons (Zero Leakage, Verified Metrics + Media)
+// =========================================================================
+const HOTSPOTS = [
+  {
+    id: 'hs_storefront', num: 1, room: 'storefront',
+    label: '快装门头与 6 舱活体橱窗', tag: '引流门面 · 全季5.0模数干挂',
+    pos: [4.46, 0.15, 2.05],
+    desc: '采用全季 5.0 模数干挂低造价快装门头，搭配 6 舱微正压活体销售引流橱窗，路过客流一眼可见洁净零异味的萌宠状态，自然拉升进店率。',
+    metrics: [
+      { v: '6 舱微正压', k: '活体引流橱窗' },
+      { v: '模数干挂', k: '低造价快装' },
+      { v: '3000K', k: '日式暖光门面' },
+    ],
+    media: [
+      { src: 'media/v23_01_storefront.webp', cap: 'V2.3 全季 5.0 模数干挂门头与 6 舱活体橱窗' },
+    ],
+  },
+  {
+    id: 'hs_lobby', num: 2, room: 'lobby',
+    label: '无前台咖啡吧台兼收银', tag: '省 1 人力 · 咖啡周边增收',
+    pos: [3.20, 4.40, 1.45],
+    desc: '取消传统冰冷收银前台，由咖啡吧台兼任收银与接待（直接省 1 名专职人力），配墙角自然借光与柔和卡座，带动咖啡与零售周边连带增收。',
+    metrics: [
+      { v: '省 1 人力', k: '吧台兼收银' },
+      { v: '自然借光', k: '温润明朗前厅' },
+      { v: '连带增收', k: '咖啡+周边零售' },
+    ],
+    media: [
+      { src: 'media/v23_02_curved_cafe_lobby.webp', cap: 'V2.3 圆弧咖啡前厅、吧台兼收银与零售拱门' },
+    ],
+  },
+  {
+    id: 'hs_aiwall', num: 3, room: 'ai_wall',
+    label: '65寸 AI 智慧健康中心', tag: 'AI 核心价值 · 主动识客迎宾',
+    pos: [8.15, 4.90, 1.75],
+    desc: '无前台 AI 会员主动识别中枢。老客携宠入店自动叫出宠物名字、调取历史肤质与偏好套餐，实时同步洗护进度与健康档案，显著拉升复购与信任感。',
+    metrics: [
+      { v: '主动迎宾', k: '老客进门即识' },
+      { v: 'SOP 督导', k: '洗护零客诉' },
+      { v: '降耗 -35%', k: '夜间变频联动' },
+    ],
+    aiExtra: '<strong>AI 为门店带来的 4 大核心价值：</strong>① 省人力（无专职前台迎宾分流）；② 提复购（老客精准识宠与套餐推荐）；③ 零客诉（洗护 SOP 视觉留痕与安心短视频自动推送）；④ 降能耗（夜间按寄养入住率 EC 变频降耗 -35%）。',
+    media: [
+      { src: 'media/v23_02_curved_cafe_lobby.webp', cap: '65 寸 AI 智慧健康大屏与主动迎宾动线' },
+    ],
+  },
+  {
+    id: 'hs_spa', num: 4, room: 'spa',
+    label: '全景防雾 SPA 与悬臂吹水', tag: '无框宽景窗 · AI SOP 督导',
+    pos: [1.55, 8.80, 1.55],
+    desc: '无框双层防雾 SPA 宽景窗 + 1.15m 防吠半墙 + 吊顶暗藏主机悬臂吹水 + 4 舱透明烘干 + 铝蜂窝防潮吊顶；AI 视觉全程核验洗护与消毒 SOP，自动发安心短视频消除客诉。',
+    metrics: [
+      { v: '1.15 m', k: '防吠隔音半墙' },
+      { v: '4 舱透明烘', k: '暗藏悬臂吹水' },
+      { v: '铝蜂窝顶', k: '防潮零霉变' },
+    ],
+    media: [
+      { src: 'media/v23_03_panoramic_spa_waterlab.webp', cap: 'V2.3 无框防雾宽景 SPA、悬臂吹水与透明烘干' },
+    ],
+  },
+  {
+    id: 'hs_waterlab', num: 5, room: 'waterlab',
+    label: 'Water Lab 双路净软水中心', tag: '0 余氯 / 18 ppm · 三阀不停水',
+    pos: [3.25, 11.05, 1.60],
+    desc: 'PETSTORY Water Lab 双路净软水透明实验室：洗护软水 0.00 mg/L 余氯、18 ppm 软化护毛，同步输出低钠直饮水，配三阀旁通不停水检修设计，专业品质眼见为实。',
+    metrics: [
+      { v: '0.00 mg/L', k: '实测余氯去除' },
+      { v: '18 ppm', k: '软水+低钠直饮' },
+      { v: '三阀旁通', k: '不停水检修' },
+    ],
+    media: [
+      { src: 'media/v23_03_panoramic_spa_waterlab.webp', cap: 'PETSTORY Water Lab 双路净软水中心与实时数显' },
+    ],
+  },
+  {
+    id: 'hs_dog', num: 6, room: 'dog_boarding',
+    label: '14 间犬寄养与 22 路立管', tag: '一舱一排风 · 600×600 微孔',
+    pos: [1.45, 14.30, 1.55],
+    desc: '14 间大中小犬分体套房全部接入柜背独立低位排风立管，配 600×600mm 医用微孔散流器柔风下压；AI 哨兵 24h 监测氨气与异常体征，自动提风并推送宠主日报。',
+    metrics: [
+      { v: '14 独立舱', k: '大中小犬分区' },
+      { v: '22 路立管', k: '柜背独立排风' },
+      { v: '0.0000%', k: '前厅零串味' },
+    ],
+    media: [
+      { src: 'media/v23_04_dog_boarding_14suites.webp', cap: 'V2.3 14 间大中小犬独立新风寄养套房' },
+      { src: 'media/v23_07c_cabin_exhaust_risers.webp', cap: '22 路柜背独立排风立管 BIM 深化图' },
+    ],
+  },
+  {
+    id: 'hs_cat', num: 7, room: 'cat_room',
+    label: '8 间静音防应激猫房', tag: '全高隔板 · 140mm 隔声墙',
+    pos: [7.20, 14.20, 1.55],
+    desc: '与犬区彻底分侧独立布局，采用全高防应激隔板 + 140mm 复合隔声墙 + 600×600mm 医用微孔低风速柔风送风，消除吹风感与犬吠干扰，守护敏感猫咪情绪。',
+    metrics: [
+      { v: '8 静音套房', k: '全高防应激隔板' },
+      { v: '140 mm', k: '犬猫隔声墙体' },
+      { v: 'AI 哨兵', k: '如厕与应激预警' },
+    ],
+    media: [
+      { src: 'media/v23_05_quiet_cat_room.webp', cap: 'V2.3 8 间静音防应激猫房实景' },
+      { src: 'media/cfd_01_velocity.webp', cap: 'OpenFOAM CFD 室内微孔柔风流线图' },
+    ],
+  },
+  {
+    id: 'hs_iso', num: 8, room: 'isolation',
+    label: '双间 -18 Pa 负压隔离间', tag: '医疗级感控 · 100% 独立直排',
+    pos: [2.10, 19.65, 1.60],
+    desc: '2 间独立负压隔离室，洁净送风 + 独立高效过滤 100% 室外直排；AI 自动盯防 -18 Pa 压差与滤网状态，经 3D OpenFOAM CFD 实测 0.0000% 串味倒灌。',
+    metrics: [
+      { v: '-18 Pa', k: '稳定梯度负压' },
+      { v: '0.0000%', k: '串味泄漏率' },
+      { v: '100% 直排', k: '零倒灌感控闭环' },
+    ],
+    media: [
+      { src: 'media/v23_06_isolation_room1.webp', cap: 'V2.3 负压隔离间实景' },
+      { src: 'media/cfd_02_pressure.webp', cap: 'OpenFOAM CFD 全店压差防倒灌云图' },
+      { src: 'media/cfd_03_odor_isolation.webp', cap: 'OpenFOAM CFD 异味与气溶胶 0 泄漏铁证' },
+    ],
+  },
+  {
+    id: 'hs_mep', num: 9, room: 'mep',
+    label: '10.92㎡ 7 大集中设备间', tag: '落地三段 5000 AHU · EC 变频',
+    pos: [6.45, 19.65, 1.55],
+    desc: '10.92㎡ 后场独立机房集中收容 7 大机电系统：落地三段拼装 5000 m³/h AHU + UV 除味 + 净软水/热水/排污/洗烘/配电，前客区零噪音，夜间 EC 变频降耗 -35%。',
+    metrics: [
+      { v: '5000 m³/h', k: '落地三段 AHU+UV' },
+      { v: '降耗 -35%', k: '夜间 EC 变频节能' },
+      { v: '10.92 ㎡', k: '7 大设备全集中' },
+    ],
+    media: [
+      { src: 'media/v23_06_central_mep_all7.webp', cap: 'V2.3 10.92㎡ 7 大设备全集中机房 BIM 实景' },
+    ],
+  },
+  {
+    id: 'hs_hvac', num: 10, room: 'overview',
+    label: '三色管综与 CFD 零倒灌铁证', tag: '2,532 构件 0 碰撞',
+    pos: [4.90, 10.60, 3.35],
+    desc: '全店参数化 BIM 深化 + 真实 3D OpenFOAM CFD 收敛验证：天蓝送风、暖琥珀 22 路立管排风、深紫隔离直排互不干扰，一键透视直观看清全店通风逻辑。',
+    metrics: [
+      { v: '2,532 构件', k: '全专业 0 碰撞' },
+      { v: '5.79 m/s', k: '静音主风速' },
+      { v: 'CFD 收敛', k: '零倒灌实测铁证' },
+    ],
+    media: [
+      { src: 'media/v23_07b_hvac_topdown_map.webp', cap: '全店三色管综俯视总图' },
+      { src: 'media/cfd_04_vertical_laminar.webp', cap: 'OpenFOAM 垂直层流下排剖面仿真图' },
+    ],
+  },
+];
+
+// =========================================================================
+// 4 Floating AI Smart-Ops HUD Tags (Shown in AI Smart Store Mode)
+// =========================================================================
+const AI_HUD_TAGS = [
+  {
+    pos: [4.46, 2.20, 2.35], room: 'ai_wall', badge: 'AI 迎宾 · 省人力 / 提复购',
+    title: '无前台 AI 主动迎宾与客群识别',
+    desc: '入店即精准识别宠物名字与历史肤质偏好，大屏同步进度，省去专职前台。',
+  },
+  {
+    pos: [2.10, 9.10, 2.35], room: 'spa', badge: 'AI 督导 · 零客诉',
+    title: 'AI 视觉员工 SOP 规范督导',
+    desc: '全流程核验洗护与消毒步骤，自动生成安心短视频发给主人，杜绝纠纷。',
+  },
+  {
+    pos: [4.40, 14.30, 2.35], room: 'dog_boarding', badge: 'AI 哨兵 · 24h 守护',
+    title: '24h 健康哨兵与智能排风联动',
+    desc: '监测进食/如厕/吠叫与氨气指标，自动加大单舱排风并推送宠主日报。',
+  },
+  {
+    pos: [4.20, 19.60, 2.35], room: 'mep', badge: 'AI 感控 · 降能耗',
+    title: 'AI 感控盯防与夜间变频节能',
+    desc: '自动盯防 -18 Pa 负压与净水余氯，夜间按入住率变频降耗省电费。',
+  },
+];
+
+// Real 13 Ceiling AI Pod Positions from BIM 13_WholeStoreAIPods
+const AI_POD_COORDS = [
+  [4.46, 0.95], [4.46, 2.05],
+  [1.25, 7.82], [1.25, 9.22], [1.25, 10.62], [3.07, 8.30], [1.85, 10.25],
+  [2.45, 13.00], [2.45, 15.80],
+  [6.65, 13.00], [6.65, 16.00],
+  [1.10, 19.95], [3.10, 19.95],
+];
+
+// =========================================================================
+// Load Draco GLB Model
+// =========================================================================
+let groupCeiling = null;
+let groupHvac = null;
+let groupRoof = null;
+let modelReady = false;
+
+const loaderBar = document.getElementById('loader-bar');
+const loaderPct = document.getElementById('loader-pct');
+const loaderEl = document.getElementById('loader');
+
+const dracoLoader = new DRACOLoader();
+dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/');
+const gltfLoader = new GLTFLoader();
+gltfLoader.setDRACOLoader(dracoLoader);
+
+gltfLoader.load(
+  'assets/petstory_unit4_v23.glb',
+  (gltf) => {
+    const root = gltf.scene;
+    root.traverse((obj) => {
+      if (obj.name === 'GROUP_CEILING') groupCeiling = obj;
+      if (obj.name === 'GROUP_HVAC_DUCTS') groupHvac = obj;
+      if (obj.name === 'GROUP_ROOF_SLAB') groupRoof = obj;
+      if (obj.isMesh && obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const m of mats) {
+          m.envMapIntensity = 0.85;
+          // Ensure thin glass stays transparent & non-occluding
+          if (m.transparent && m.opacity < 0.6) {
+            m.depthWrite = false;
+          }
+        }
+      }
+    });
+    scene.add(root);
+    modelReady = true;
+    loaderBar.style.width = '100%';
+    loaderPct.textContent = '加载完成 100%';
+    setTimeout(() => loaderEl.classList.add('hidden'), 320);
+    // Start at Lobby hero viewpoint
+    teleportTo('lobby', true);
+  },
+  (xhr) => {
+    if (xhr.total > 0) {
+      const pct = Math.min(96, Math.round((xhr.loaded / xhr.total) * 100));
+      loaderBar.style.width = pct + '%';
+      loaderPct.textContent = `加载 3D 空间模型 ${pct}%`;
+    }
+  },
+  (err) => {
+    console.error('GLB Load Error:', err);
+    loaderPct.textContent = '模型加载失败，请刷新重试';
+  }
+);
+
+// =========================================================================
+// Live 3D OpenFOAM-Matched CFD Airflow Particles (Shown in X-Ray Mode)
+// =========================================================================
+const cfdGroup = new THREE.Group();
+cfdGroup.visible = false;
+scene.add(cfdGroup);
+
+// Streamline paths in Blender coords: [start, mid1, mid2, end, colorHex]
+const CFD_PATHS = [
+  // Lobby perforated diffuser (2.35, 4.70, 2.95) -> soft sweep
+  [[2.35, 4.70, 2.92], [2.35, 4.70, 1.85], [3.20, 5.40, 0.75], [4.50, 6.20, 0.40], 0x38BDF8],
+  [[2.35, 4.70, 2.92], [1.65, 4.20, 1.70], [1.20, 3.60, 0.70], [2.20, 2.40, 0.45], 0x38BDF8],
+  // SPA diffuser (2.55, 8.65, 2.95) -> downward sweep to floor/low exhaust
+  [[2.55, 8.65, 2.92], [2.35, 8.75, 1.80], [1.35, 9.20, 0.75], [0.40, 9.60, 0.35], 0x38BDF8],
+  [[2.55, 8.65, 2.92], [2.70, 9.40, 1.70], [2.10, 10.40, 0.65], [1.20, 10.80, 0.35], 0x38BDF8],
+  // Pantry diffuser (6.75, 9.30, 2.95)
+  [[6.75, 9.30, 2.92], [6.75, 9.50, 1.75], [7.20, 10.30, 0.65], [7.70, 10.90, 0.40], 0x38BDF8],
+  // Dog boarding diffuser (2.15, 13.00, 2.95) -> floor sweep into low exhaust grilles & cabin risers
+  [[2.15, 13.00, 2.92], [2.15, 13.20, 1.75], [1.00, 13.85, 0.55], [0.10, 13.85, 0.32], 0x38BDF8],
+  [[2.15, 13.00, 2.92], [2.15, 14.50, 1.55], [1.10, 15.30, 0.50], [0.10, 15.29, 0.32], 0x38BDF8],
+  [[2.15, 13.00, 2.92], [2.25, 15.80, 1.40], [2.10, 17.10, 0.45], [1.90, 17.43, 0.28], 0xF59E0B],
+  // Dog cabin risers climbing up into amber plenum exhaust
+  [[0.15, 13.85, 0.35], [0.15, 13.85, 1.80], [0.40, 13.85, 3.22], [2.80, 13.85, 3.30], 0xF59E0B],
+  [[0.15, 15.29, 0.35], [0.15, 15.29, 1.80], [0.40, 15.29, 3.22], [2.80, 15.29, 3.30], 0xF59E0B],
+  [[0.15, 16.73, 0.35], [0.15, 16.73, 1.80], [0.40, 16.73, 3.22], [2.80, 16.73, 3.30], 0xF59E0B],
+  // Cat room quiet diffuser (6.65, 14.40, 2.95) -> low cabin exhaust & risers
+  [[6.65, 14.40, 2.92], [6.80, 13.80, 1.75], [7.60, 13.28, 0.60], [8.12, 13.28, 0.35], 0x38BDF8],
+  [[6.65, 14.40, 2.92], [6.80, 14.70, 1.75], [7.60, 14.96, 0.60], [8.00, 14.96, 0.35], 0x38BDF8],
+  [[8.05, 13.28, 0.40], [8.05, 13.28, 1.90], [7.60, 13.28, 3.22], [5.80, 13.28, 3.30], 0xF59E0B],
+  [[8.00, 14.96, 0.40], [8.00, 14.96, 1.90], [7.55, 14.96, 3.22], [5.80, 14.96, 3.30], 0xF59E0B],
+  // Isolation Room 1 & 2 HEPA supply -> purple 100% direct exhaust
+  [[0.88, 19.32, 2.92], [0.95, 19.45, 1.60], [1.18, 19.70, 1.15], [1.25, 19.78, 2.92], 0xA78BFA],
+  [[1.25, 19.78, 2.95], [1.25, 19.78, 3.38], [2.40, 20.60, 3.45], [4.10, 21.15, 3.48], 0xA78BFA],
+  [[3.00, 19.32, 2.92], [3.02, 19.50, 1.60], [3.08, 19.72, 1.15], [3.10, 19.78, 2.92], 0xA78BFA],
+  [[3.10, 19.78, 2.95], [3.10, 19.78, 3.38], [3.60, 20.60, 3.45], [4.30, 21.15, 3.48], 0xA78BFA],
+];
+
+const cfdCurves = CFD_PATHS.map(([p0, p1, p2, p3, col]) => {
+  const curve = new THREE.CatmullRomCurve3([b2t(...p0), b2t(...p1), b2t(...p2), b2t(...p3)]);
+  // Faint glowing trajectory ribbon
+  const pts = curve.getPoints(28);
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  const mat = new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.32 });
+  cfdGroup.add(new THREE.Line(geo, mat));
+  return { curve, col };
+});
+
+// Animated airflow particles along the curves
+const PARTICLES_PER_CURVE = 14;
+const totalParticles = cfdCurves.length * PARTICLES_PER_CURVE;
+const pPositions = new Float32Array(totalParticles * 3);
+const pColors = new Float32Array(totalParticles * 3);
+const pOffsets = new Float32Array(totalParticles);
+const tmpColor = new THREE.Color();
+
+for (let i = 0; i < cfdCurves.length; i++) {
+  tmpColor.setHex(cfdCurves[i].col);
+  for (let j = 0; j < PARTICLES_PER_CURVE; j++) {
+    const idx = i * PARTICLES_PER_CURVE + j;
+    pOffsets[idx] = j / PARTICLES_PER_CURVE + (Math.random() * 0.04);
+    pColors[idx * 3] = tmpColor.r;
+    pColors[idx * 3 + 1] = tmpColor.g;
+    pColors[idx * 3 + 2] = tmpColor.b;
+  }
+}
+const pGeo = new THREE.BufferGeometry();
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+pGeo.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
+
+// Soft round sprite texture for crisp glowing airflow particles
+const spriteCvs = document.createElement('canvas');
+spriteCvs.width = 64; spriteCvs.height = 64;
+const sctx = spriteCvs.getContext('2d');
+const grad = sctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+grad.addColorStop(0, 'rgba(255,255,255,1)');
+grad.addColorStop(0.45, 'rgba(255,255,255,0.75)');
+grad.addColorStop(1, 'rgba(255,255,255,0)');
+sctx.fillStyle = grad;
+sctx.fillRect(0, 0, 64, 64);
+const spriteTex = new THREE.CanvasTexture(spriteCvs);
+
+const pMat = new THREE.PointsMaterial({
+  size: 0.22, map: spriteTex, vertexColors: true,
+  transparent: true, opacity: 0.92, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+const cfdPoints = new THREE.Points(pGeo, pMat);
+cfdGroup.add(cfdPoints);
+
+// =========================================================================
+// AI Smart-Store Volumetric Scan Cones (13 Real Ceiling AI Pods)
+// =========================================================================
+const aiConesGroup = new THREE.Group();
+aiConesGroup.visible = false;
+scene.add(aiConesGroup);
+
+const coneGeo = new THREE.ConeGeometry(1.15, 2.45, 28, 1, true);
+const coneMat = new THREE.MeshBasicMaterial({
+  color: 0x14B8A6, transparent: true, opacity: 0.13,
+  side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+const ringGeo = new THREE.RingGeometry(0.14, 0.22, 28);
+const ringMat = new THREE.MeshBasicMaterial({
+  color: 0x2DD4BF, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false,
+});
+const aiRings = [];
+for (const [px, py] of AI_POD_COORDS) {
+  const cone = new THREE.Mesh(coneGeo, coneMat);
+  cone.position.copy(b2t(px, py, 2.94 - 2.45 / 2));
+  aiConesGroup.add(cone);
+
+  const ring = new THREE.Mesh(ringGeo, ringMat);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.copy(b2t(px, py, 2.92));
+  aiConesGroup.add(ring);
+  aiRings.push(ring);
+}
+
+// =========================================================================
+// 3D-Projected DOM Overlays (10 Hotspot Pins + 4 AI HUD Tags)
+// =========================================================================
+const overlayLayer = document.getElementById('overlay-layer');
+const hotspotEls = HOTSPOTS.map((hs) => {
+  const el = document.createElement('div');
+  el.className = 'hotspot-pin';
+  el.innerHTML = `<span class="hotspot-num">${hs.num}</span><span>${hs.label}</span>`;
+  el.addEventListener('click', (e) => { e.stopPropagation(); openHotspot(hs); });
+  overlayLayer.appendChild(el);
+  return { hs, el, pos3: b2t(...hs.pos) };
+});
+
+const aiHudEls = AI_HUD_TAGS.map((tag) => {
+  const el = document.createElement('div');
+  el.className = 'ai-hud-tag';
+  el.style.display = 'none';
+  el.innerHTML = `<div class="ai-badge">${tag.badge}</div><div class="ai-t">${tag.title}</div><div class="ai-d">${tag.desc}</div>`;
+  el.addEventListener('click', (e) => { e.stopPropagation(); teleportTo(tag.room); });
+  overlayLayer.appendChild(el);
+  return { tag, el, pos3: b2t(...tag.pos) };
+});
+
+// =========================================================================
+// Camera State, Movement, Mouse-Look, Pointer-Lock, Tween & Auto-Cruise
+// =========================================================================
+let yaw = 0;   // radians around Y
+let pitch = 0; // radians up/down
+let isOverview = false;
+let overviewTarget = b2t(4.4, 10.6, 1.2);
+let overviewRadius = 18.5;
+let overviewTheta = -0.68;
+let overviewPhi = 0.88;
+
+let xrayMode = false;
+let aiMode = false;
+let nightMode = false;
+let hotspotsVisible = true;
+let cruiseMode = false;
+let cruiseT = 0;
+
+// Live Store Operations Simulator Events (Day Peak vs Night Energy-Saving)
+const SIM_DAY_EVENTS = [
+  { room: 'storefront', text: '① 路人驻足 6 舱微正压活体展示橱窗引流 → 自然进店率显著拉升' },
+  { room: 'ai_wall',    text: '② 65" AI 大屏自动识别老客「奶油(比熊)」与历史肤质，省去 1 名专职前台' },
+  { room: 'lobby',      text: '③ 咖啡吧台兼收银带动周边增收，透无框防雾宽景窗直视 0 余氯软水 SPA' },
+  { room: 'spa',        text: '④ AI 视觉全程核验洗护与消毒 SOP 零客诉，自动生成安心短视频发送主人' },
+  { room: 'dog_boarding', text: '⑤ 14 犬 / 8 猫单舱独立低位排风氨气联动提风，前厅 0.0000% 串味' },
+  { room: 'isolation',  text: '⑥ 2 间 -18 Pa 负压隔离 100% 独立直排 + 10.92㎡ 7 大集中设备间静音运行' },
+];
+const SIM_NIGHT_EVENTS = [
+  { room: 'mep',        text: '🌙 夜间 22:30 · 5000 m³/h AHU EC 变频智能降耗 -35%，静音低耗运行' },
+  { room: 'dog_boarding', text: '🛡️ AI 健康哨兵夜间自动巡检 22 间寄养舱，实时盯防异常吠叫与排泄' },
+  { room: 'cat_room',   text: '📱 自动生成 22 份「宠主夜间安心日报」与洗护视频并推送微信，稳固复购' },
+  { room: 'isolation',  text: '🔒 双间隔离持续锁定 -18 Pa 负压直排，全店生物安全与防串味闭环守护' },
+];
+let simIdx = 0;
+let simTimer = 0;
+
+function renderSimTicker() {
+  const list = nightMode ? SIM_NIGHT_EVENTS : SIM_DAY_EVENTS;
+  const ev = list[simIdx % list.length];
+  document.getElementById('sim-mode-tag').textContent = nightMode ? '模拟经营实况 · 夜间寄养节能' : '模拟经营实况 · 白天营业高峰';
+  document.getElementById('sim-step-tag').textContent = `${(simIdx % list.length) + 1} / ${list.length}`;
+  document.getElementById('sim-text').textContent = ev.text;
+  document.getElementById('sim-ticker').dataset.room = ev.room;
+}
+
+function toggleDayNight(force) {
+  nightMode = typeof force === 'boolean' ? force : !nightMode;
+  simIdx = 0; simTimer = 0;
+  const btn = document.getElementById('btn-daynight');
+  btn.classList.toggle('active-night', nightMode);
+  document.getElementById('daynight-label').textContent = nightMode ? '🌙 夜间节能' : '☀ 白天高峰';
+  document.getElementById('sim-ticker').classList.toggle('night', nightMode);
+
+  if (nightMode) {
+    scene.background.setHex(0x1B2230);
+    scene.fog.color.setHex(0x1B2230);
+    renderer.toneMappingExposure = 0.84;
+    scene.environmentIntensity = 0.30;
+    hemi.intensity = 0.48;
+    dirLight.intensity = 0.25;
+    for (const pl of interiorLights) {
+      const z = pl.userData.zone;
+      pl.intensity = (z === 'lobby' || z === 'spa' || z === 'pantry')
+        ? pl.userData.baseIntensity * 0.28
+        : pl.userData.baseIntensity * 0.72;
+    }
+  } else {
+    scene.background.setHex(0xEAE4DA);
+    scene.fog.color.setHex(0xEAE4DA);
+    renderer.toneMappingExposure = 1.18;
+    scene.environmentIntensity = 0.72;
+    hemi.intensity = 1.25;
+    dirLight.intensity = 1.15;
+    for (const pl of interiorLights) {
+      pl.intensity = pl.userData.baseIntensity;
+    }
+  }
+  renderSimTicker();
+}
+renderSimTicker();
+
+let tween = null;
+const keys = {};
+const velocity = new THREE.Vector3();
+const EYE_HEIGHT = 1.60;
+
+// Smooth Auto-Cruise Spline (through the whole store in human eye-level!)
+const CRUISE_POINTS = [
+  [4.46, -4.2, 1.65],
+  [4.46,  0.8, 1.60],
+  [3.80,  3.8, 1.60],
+  [5.40,  5.6, 1.60],
+  [2.50,  7.5, 1.58],
+  [2.10,  9.8, 1.58],
+  [4.85, 10.2, 1.58],
+  [4.85, 13.5, 1.58],
+  [2.50, 14.5, 1.56],
+  [4.85, 15.6, 1.58],
+  [6.45, 14.2, 1.56],
+  [4.85, 17.6, 1.58],
+  [1.90, 18.5, 1.56],
+  [5.20, 19.0, 1.54],
+  [4.85, 11.5, 1.60],
+  [4.10,  2.5, 1.60],
+].map((p) => b2t(...p));
+const cruiseCurve = new THREE.CatmullRomCurve3(CRUISE_POINTS, true, 'catmullrom', 0.45);
+
+function setCameraLookAt(posVec, lookVec) {
+  camera.position.copy(posVec);
+  const dir = lookVec.clone().sub(posVec).normalize();
+  pitch = Math.asin(THREE.MathUtils.clamp(dir.y, -0.95, 0.95));
+  yaw = Math.atan2(-dir.x, -dir.z);
+  applyEuler();
+}
+
+function applyEuler() {
+  camera.rotation.order = 'YXZ';
+  camera.rotation.y = yaw;
+  camera.rotation.x = pitch;
+  camera.rotation.z = 0;
+}
+
+function applyVisibilityState() {
+  if (groupCeiling) groupCeiling.visible = !(xrayMode || isOverview);
+  if (groupRoof) groupRoof.visible = !isOverview;
+  cfdGroup.visible = xrayMode;
+  aiConesGroup.visible = aiMode;
+}
+
+function teleportTo(roomKey, instant = false) {
+  const r = ROOMS[roomKey];
+  if (!r) return;
+  stopCruise();
+  isOverview = !!r.overview;
+  applyVisibilityState();
+
+  document.querySelectorAll('.dock-btn').forEach((b) => b.classList.toggle('active', b.dataset.room === roomKey));
+  document.getElementById('current-zone-label').textContent = r.label;
+
+  const targetPos = b2t(...r.pos);
+  const targetLook = b2t(...r.look);
+  if (isOverview) {
+    overviewTarget.copy(targetLook);
+    const offset = targetPos.clone().sub(overviewTarget);
+    overviewRadius = offset.length();
+    overviewPhi = Math.acos(THREE.MathUtils.clamp(offset.y / overviewRadius, 0.15, 0.98));
+    overviewTheta = Math.atan2(offset.x, offset.z);
+  }
+
+  if (instant) {
+    tween = null;
+    setCameraLookAt(targetPos, targetLook);
+    return;
+  }
+
+  const startPos = camera.position.clone();
+  const startDir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+  const startLook = startPos.clone().add(startDir.multiplyScalar(4));
+  tween = {
+    t: 0, dur: 0.95,
+    startPos, endPos: targetPos,
+    startLook, endLook: targetLook,
+  };
+}
+
+function stopCruise() {
+  if (!cruiseMode) return;
+  cruiseMode = false;
+  document.getElementById('btn-cruise').classList.remove('active-warm');
+}
+
+function toggleXray(force) {
+  xrayMode = typeof force === 'boolean' ? force : !xrayMode;
+  document.getElementById('btn-xray').classList.toggle('active-xray', xrayMode);
+  document.getElementById('xray-legend').classList.toggle('show', xrayMode);
+  applyVisibilityState();
+}
+
+function toggleAiMode(force) {
+  aiMode = typeof force === 'boolean' ? force : !aiMode;
+  document.getElementById('btn-ai').classList.toggle('active-ai', aiMode);
+  document.getElementById('ai-drawer').classList.toggle('show', aiMode);
+  if (aiMode) document.getElementById('xray-legend').classList.remove('show');
+  else if (xrayMode) document.getElementById('xray-legend').classList.add('show');
+  applyVisibilityState();
+}
+
+function toggleHotspots(force) {
+  hotspotsVisible = typeof force === 'boolean' ? force : !hotspotsVisible;
+  document.getElementById('btn-hotspots').classList.toggle('active-warm', hotspotsVisible);
+}
+
+// =========================================================================
+// Hotspot Card & Lightbox
+// =========================================================================
+const hcCard = document.getElementById('hotspot-card');
+function openHotspot(hs) {
+  document.getElementById('hc-tag').textContent = hs.tag;
+  document.getElementById('hc-title').textContent = `${hs.num}. ${hs.label}`;
+  document.getElementById('hc-desc').textContent = hs.desc;
+  document.getElementById('hc-metrics').innerHTML = hs.metrics
+    .map((m) => `<div class="hc-metric"><strong>${m.v}</strong><span>${m.k}</span></div>`).join('');
+  const aiEx = document.getElementById('hc-ai-extra');
+  if (hs.aiExtra) { aiEx.innerHTML = hs.aiExtra; aiEx.style.display = 'block'; }
+  else { aiEx.style.display = 'none'; }
+
+  const mediaWrap = document.getElementById('hc-media');
+  mediaWrap.innerHTML = hs.media.map((m) => `
+    <div class="hc-img-wrap" data-src="${m.src}" data-cap="${m.cap}">
+      <img src="${m.src}" alt="${m.cap}" loading="lazy">
+      <div class="hc-img-cap">${m.cap} · 点击放大</div>
+    </div>
+  `).join('');
+  mediaWrap.querySelectorAll('.hc-img-wrap').forEach((w) => {
+    w.addEventListener('click', () => {
+      document.getElementById('lightbox-img').src = w.dataset.src;
+      document.getElementById('lightbox-cap').textContent = w.dataset.cap;
+      document.getElementById('lightbox').classList.add('show');
+    });
+  });
+  hcCard.classList.add('show');
+}
+document.getElementById('hc-close').addEventListener('click', () => hcCard.classList.remove('show'));
+document.getElementById('lightbox').addEventListener('click', () => document.getElementById('lightbox').classList.remove('show'));
+
+// =========================================================================
+// Toolbar & Dock Events
+// =========================================================================
+document.getElementById('btn-daynight').addEventListener('click', () => toggleDayNight());
+document.getElementById('sim-ticker').addEventListener('click', () => {
+  const r = document.getElementById('sim-ticker').dataset.room;
+  if (r) teleportTo(r);
+});
+document.getElementById('btn-xray').addEventListener('click', () => toggleXray());
+document.getElementById('btn-ai').addEventListener('click', () => toggleAiMode());
+document.getElementById('ai-drawer-close').addEventListener('click', () => toggleAiMode(false));
+document.getElementById('btn-hotspots').addEventListener('click', () => toggleHotspots());
+document.getElementById('btn-cruise').addEventListener('click', () => {
+  cruiseMode = !cruiseMode;
+  document.getElementById('btn-cruise').classList.toggle('active-warm', cruiseMode);
+  if (cruiseMode) {
+    isOverview = false;
+    applyVisibilityState();
+    tween = null;
+  }
+});
+document.getElementById('btn-fps').addEventListener('click', () => {
+  if (document.pointerLockElement === renderer.domElement) document.exitPointerLock();
+  else renderer.domElement.requestPointerLock();
+});
+document.addEventListener('pointerlockchange', () => {
+  const locked = document.pointerLockElement === renderer.domElement;
+  document.getElementById('btn-fps').classList.toggle('active-warm', locked);
+});
+
+document.querySelectorAll('.dock-btn').forEach((b) => {
+  b.addEventListener('click', () => teleportTo(b.dataset.room));
+});
+document.querySelectorAll('.ai-card-item').forEach((item) => {
+  item.addEventListener('click', () => teleportTo(item.dataset.jump));
+});
+
+// =========================================================================
+// Keyboard + Mouse Drag + Wheel + Touch Joystick Controls
+// =========================================================================
+window.addEventListener('keydown', (e) => {
+  const code = e.code;
+  keys[code] = true;
+  if (['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(code)) {
+    stopCruise(); tween = null;
+  }
+  if (code === 'KeyN') toggleDayNight();
+  if (code === 'KeyX') toggleXray();
+  if (code === 'KeyI') toggleAiMode();
+  if (code === 'KeyH') toggleHotspots();
+  if (code === 'KeyC') document.getElementById('btn-cruise').click();
+  if (code === 'KeyF') document.getElementById('btn-fps').click();
+});
+window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+let dragging = false, lastX = 0, lastY = 0;
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  dragging = true; lastX = e.clientX; lastY = e.clientY;
+  stopCruise(); tween = null;
+});
+window.addEventListener('pointerup', () => { dragging = false; });
+window.addEventListener('pointermove', (e) => {
+  let dx = 0, dy = 0;
+  if (document.pointerLockElement === renderer.domElement) {
+    dx = e.movementX; dy = e.movementY;
+    stopCruise(); tween = null;
+  } else if (dragging) {
+    dx = e.clientX - lastX; dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+  } else return;
+
+  if (isOverview) {
+    overviewTheta -= dx * 0.0055;
+    overviewPhi = THREE.MathUtils.clamp(overviewPhi - dy * 0.0055, 0.22, 1.42);
+  } else {
+    yaw -= dx * 0.0028;
+    pitch = THREE.MathUtils.clamp(pitch - dy * 0.0028, -1.25, 1.25);
+    applyEuler();
+  }
+});
+
+renderer.domElement.addEventListener('wheel', (e) => {
+  if (isOverview) {
+    overviewRadius = THREE.MathUtils.clamp(overviewRadius + e.deltaY * 0.012, 8.0, 32.0);
+  } else {
+    // Gentle forward/back nudge on wheel
+    stopCruise(); tween = null;
+    const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+    camera.position.addScaledVector(fwd, -e.deltaY * 0.003);
+  }
+}, { passive: true });
+
+// Mobile Touch Virtual Joystick
+const joyZone = document.getElementById('joy-zone');
+const joyKnob = document.getElementById('joy-knob');
+let joyVec = { x: 0, y: 0 }, joyTouchId = null;
+joyZone.addEventListener('touchstart', (e) => {
+  const t = e.changedTouches[0]; joyTouchId = t.identifier;
+  stopCruise(); tween = null;
+}, { passive: true });
+joyZone.addEventListener('touchmove', (e) => {
+  for (const t of e.changedTouches) {
+    if (t.identifier !== joyTouchId) continue;
+    const rect = joyZone.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+    let dx = t.clientX - cx, dy = t.clientY - cy;
+    const maxR = 38, dist = Math.hypot(dx, dy);
+    if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+    joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+    joyVec.x = dx / maxR; joyVec.y = dy / maxR;
+  }
+}, { passive: true });
+joyZone.addEventListener('touchend', () => {
+  joyTouchId = null; joyVec.x = 0; joyVec.y = 0;
+  joyKnob.style.transform = 'translate(-50%, -50%)';
+}, { passive: true });
+
+// =========================================================================
+// Live 2D Minimap Radar (Clickable Teleport!)
+// =========================================================================
+const mmCanvas = document.getElementById('minimap-canvas');
+const mmCtx = mmCanvas.getContext('2d');
+const MM_ZONES = [
+  { name: '门头', x: 0, y: -1.6, w: 8.85, h: 1.6, fill: '#E5DDD0' },
+  { name: '咖啡前厅 / AI健康中心', x: 0, y: 0, w: 8.85, h: 8.35, fill: '#F7EFE3' },
+  { name: '洗护SPA\n净软水Lab', x: 0, y: 7.0, w: 4.30, h: 4.45, fill: '#E3F2F0' },
+  { name: '洁净配餐', x: 5.50, y: 8.35, w: 3.10, h: 3.10, fill: '#EFECE6' },
+  { name: '14间犬寄养', x: 0, y: 11.45, w: 4.30, h: 6.10, fill: '#F3E7D8' },
+  { name: '8间猫房', x: 5.50, y: 11.45, w: 3.00, h: 6.10, fill: '#EAE6F3' },
+  { name: '负压隔离', x: 0, y: 18.75, w: 4.30, h: 2.55, fill: '#EDE4F7' },
+  { name: '集中设备间', x: 4.30, y: 17.55, w: 4.00, h: 3.75, fill: '#E3E8EE' },
+];
+const bxToMm = (bx) => 16 + (bx / 9.0) * 244;
+const byToMm = (by) => 424 - ((by + 2.0) / 24.0) * 404;
+const mmToBx = (mx) => ((mx - 16) / 244) * 9.0;
+const mmToBy = (my) => ((424 - my) / 404) * 24.0 - 2.0;
+
+mmCanvas.addEventListener('click', (e) => {
+  const rect = mmCanvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (mmCanvas.width / rect.width);
+  const my = (e.clientY - rect.top) * (mmCanvas.height / rect.height);
+  const bx = THREE.MathUtils.clamp(mmToBx(mx), 0.5, 8.2);
+  const by = THREE.MathUtils.clamp(mmToBy(my), -3.5, 20.6);
+  stopCruise(); isOverview = false; applyVisibilityState();
+  const dest = b2t(bx, by, EYE_HEIGHT);
+  const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+  tween = {
+    t: 0, dur: 0.6,
+    startPos: camera.position.clone(), endPos: dest,
+    startLook: camera.position.clone().add(fwd.clone().multiplyScalar(3)),
+    endLook: dest.clone().add(fwd.clone().multiplyScalar(3)),
+  };
+});
+
+function drawMinimap() {
+  const W = mmCanvas.width, H = mmCanvas.height;
+  mmCtx.clearRect(0, 0, W, H);
+  mmCtx.fillStyle = '#F5F0E7';
+  mmCtx.fillRect(0, 0, W, H);
+
+  for (const z of MM_ZONES) {
+    const x1 = bxToMm(z.x), x2 = bxToMm(z.x + z.w);
+    const y1 = byToMm(z.y + z.h), y2 = byToMm(z.y);
+    mmCtx.fillStyle = z.fill;
+    mmCtx.fillRect(x1, y1, x2 - x1, y2 - y1);
+    mmCtx.strokeStyle = 'rgba(124,88,53,0.38)';
+    mmCtx.lineWidth = 1.4;
+    mmCtx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+    mmCtx.fillStyle = '#574E46';
+    mmCtx.font = '600 14px "Noto Sans SC", sans-serif';
+    mmCtx.textAlign = 'center';
+    const lines = z.name.split('\n');
+    lines.forEach((ln, idx) => {
+      mmCtx.fillText(ln, (x1 + x2) / 2, (y1 + y2) / 2 + (idx - (lines.length - 1) / 2) * 16 + 4);
+    });
+  }
+
+  // Player dot & viewing cone
+  const bPos = t2b(camera.position);
+  const px = THREE.MathUtils.clamp(bxToMm(bPos.x), 8, W - 8);
+  const py = THREE.MathUtils.clamp(byToMm(bPos.y), 8, H - 8);
+  const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+  const ang = Math.atan2(dir.z, dir.x); // Three Z = -Blender Y -> maps directly to canvas Y!
+
+  mmCtx.save();
+  mmCtx.translate(px, py);
+  mmCtx.beginPath();
+  mmCtx.moveTo(0, 0);
+  mmCtx.arc(0, 0, 34, ang - 0.45, ang + 0.45);
+  mmCtx.closePath();
+  mmCtx.fillStyle = aiMode ? 'rgba(13,148,136,0.28)' : 'rgba(166,124,82,0.30)';
+  mmCtx.fill();
+
+  mmCtx.beginPath();
+  mmCtx.arc(0, 0, 7, 0, Math.PI * 2);
+  mmCtx.fillStyle = aiMode ? '#0D9488' : '#7C5835';
+  mmCtx.fill();
+  mmCtx.lineWidth = 2.5;
+  mmCtx.strokeStyle = '#FFFFFF';
+  mmCtx.stroke();
+  mmCtx.restore();
+
+  document.getElementById('mm-coords').textContent = `${bPos.x.toFixed(1)}, ${bPos.y.toFixed(1)}`;
+}
+
+function updateZoneLabel() {
+  if (isOverview) { document.getElementById('current-zone-label').textContent = '全店俯视'; return; }
+  const b = t2b(camera.position);
+  let name = '咖啡前厅';
+  if (b.y < 0.2) name = '门头橱窗';
+  else if (b.y < 7.0) name = b.x > 5.8 ? 'AI健康中心' : '咖啡前厅';
+  else if (b.y < 11.45) name = b.x < 4.5 ? (b.y > 10.1 ? '净软水Lab' : '洗护SPA') : '洁净配餐';
+  else if (b.y < 17.6) name = b.x < 4.5 ? '14间犬寄养' : (b.x > 5.3 ? '8间猫房' : '中央走廊');
+  else name = b.x < 4.35 ? '负压隔离' : '集中设备间';
+  document.getElementById('current-zone-label').textContent = name;
+}
+
+// =========================================================================
+// Project 3D Markers to Screen
+// =========================================================================
+const projVec = new THREE.Vector3();
+function updateProjectedMarkers() {
+  const w = window.innerWidth, h = window.innerHeight;
+  for (const item of hotspotEls) {
+    // Hide regular hotspot pins while AI Mode is active in FP so AI HUD tags stay 100% uncluttered
+    if (!hotspotsVisible || !modelReady || (aiMode && !isOverview)) { item.el.style.display = 'none'; continue; }
+    const dist = camera.position.distanceTo(item.pos3);
+    projVec.copy(item.pos3).project(camera);
+    const inFront = projVec.z < 1 && projVec.z > -1;
+    const x = (projVec.x * 0.5 + 0.5) * w;
+    const y = (-projVec.y * 0.5 + 0.5) * h;
+    if (!inFront || x < 24 || x > w - 24 || y < 64 || y > h - 74 || (!isOverview && dist > 6.8)) {
+      item.el.style.display = 'none';
+    } else {
+      item.el.style.display = 'flex';
+      item.el.style.left = x + 'px';
+      item.el.style.top = y + 'px';
+      item.el.style.opacity = isOverview ? '0.94' : String(THREE.MathUtils.clamp(1.25 - dist / 8.5, 0.55, 0.98));
+    }
+  }
+
+  for (const item of aiHudEls) {
+    if (!aiMode || !modelReady) { item.el.style.display = 'none'; continue; }
+    const dist = camera.position.distanceTo(item.pos3);
+    projVec.copy(item.pos3).project(camera);
+    const inFront = projVec.z < 1 && projVec.z > -1;
+    const x = (projVec.x * 0.5 + 0.5) * w;
+    const y = (-projVec.y * 0.5 + 0.5) * h;
+    if (!inFront || x < 30 || x > w - 30 || y < 70 || y > h - 80 || (!isOverview && dist > 7.2)) {
+      item.el.style.display = 'none';
+    } else {
+      item.el.style.display = 'block';
+      item.el.style.left = x + 'px';
+      item.el.style.top = y + 'px';
+    }
+  }
+}
+
+// =========================================================================
+// Main Render Loop (60fps)
+// =========================================================================
+const clock = new THREE.Clock();
+let elapsed = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  elapsed += dt;
+
+  // 1. Camera Tween
+  if (tween) {
+    tween.t += dt / tween.dur;
+    const ease = 1 - Math.pow(1 - Math.min(tween.t, 1), 3);
+    const curPos = new THREE.Vector3().lerpVectors(tween.startPos, tween.endPos, ease);
+    const curLook = new THREE.Vector3().lerpVectors(tween.startLook, tween.endLook, ease);
+    setCameraLookAt(curPos, curLook);
+    if (tween.t >= 1) tween = null;
+  }
+  // 2. Auto-Cruise Mode
+  else if (cruiseMode && modelReady) {
+    cruiseT = (cruiseT + dt * 0.022) % 1;
+    const pos = cruiseCurve.getPointAt(cruiseT);
+    const look = cruiseCurve.getPointAt((cruiseT + 0.025) % 1);
+    setCameraLookAt(pos, look);
+  }
+  // 3. Overview Orbit Mode
+  else if (isOverview) {
+    const x = overviewTarget.x + overviewRadius * Math.sin(overviewPhi) * Math.sin(overviewTheta);
+    const y = overviewTarget.y + overviewRadius * Math.cos(overviewPhi);
+    const z = overviewTarget.z + overviewRadius * Math.sin(overviewPhi) * Math.cos(overviewTheta);
+    camera.position.set(x, y, z);
+    camera.lookAt(overviewTarget);
+  }
+  // 4. First-Person WASD / Arrow / Joystick Walking
+  else {
+    let moveF = 0, moveR = 0;
+    if (keys.KeyW || keys.ArrowUp) moveF += 1;
+    if (keys.KeyS || keys.ArrowDown) moveF -= 1;
+    if (keys.KeyD || keys.ArrowRight) moveR += 1;
+    if (keys.KeyA || keys.ArrowLeft) moveR -= 1;
+    moveF -= joyVec.y;
+    moveR += joyVec.x;
+
+    const speed = (keys.ShiftLeft || keys.ShiftRight) ? 5.6 : 2.9;
+    const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+    const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+    const targetVel = new THREE.Vector3();
+    targetVel.addScaledVector(fwd, moveF);
+    targetVel.addScaledVector(right, moveR);
+    if (targetVel.lengthSq() > 1) targetVel.normalize();
+    targetVel.multiplyScalar(speed);
+
+    velocity.lerp(targetVel, Math.min(1, dt * 10));
+    camera.position.addScaledVector(velocity, dt);
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, EYE_HEIGHT, Math.min(1, dt * 8));
+    // Clamp gently inside store + streetfront promenade
+    camera.position.x = THREE.MathUtils.clamp(camera.position.x, -3.5, 12.0);
+    camera.position.z = THREE.MathUtils.clamp(camera.position.z, -21.0, 9.5);
+  }
+
+  // Animate 3D CFD Airflow Particles when X-Ray is ON
+  if (xrayMode) {
+    const posAttr = pGeo.attributes.position;
+    for (let i = 0; i < cfdCurves.length; i++) {
+      const curve = cfdCurves[i].curve;
+      for (let j = 0; j < PARTICLES_PER_CURVE; j++) {
+        const idx = i * PARTICLES_PER_CURVE + j;
+        const u = (pOffsets[idx] + elapsed * 0.24) % 1.0;
+        const pt = curve.getPointAt(u);
+        posAttr.setXYZ(idx, pt.x, pt.y, pt.z);
+      }
+    }
+    posAttr.needsUpdate = true;
+  }
+
+  // Gentle pulse on AI Pod scan rings when AI Mode is ON
+  if (aiMode) {
+    const s = 1 + Math.sin(elapsed * 3.5) * 0.22;
+    for (const ring of aiRings) ring.scale.set(s, s, 1);
+  }
+
+  // Advance Live Operations Simulator Ticker every 5.2s
+  simTimer += dt;
+  if (simTimer >= 5.2) {
+    simTimer = 0;
+    simIdx += 1;
+    renderSimTicker();
+  }
+
+  renderer.render(scene, camera);
+  updateProjectedMarkers();
+  drawMinimap();
+  updateZoneLabel();
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// Expose QA hooks on window for automated Playwright verification
+window.__PETSTORY_QA = {
+  isReady: () => modelReady,
+  teleport: (r) => teleportTo(r, true),
+  setXray: (v) => toggleXray(v),
+  setAiMode: (v) => toggleAiMode(v),
+  setNightMode: (v) => toggleDayNight(v),
+  openHotspotById: (id) => { const h = HOTSPOTS.find((x) => x.id === id); if (h) openHotspot(h); },
+  closeHotspot: () => hcCard.classList.remove('show'),
+};
+</script>
+</body>
+</html>
